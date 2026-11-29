@@ -1,14 +1,15 @@
+using BooWin.model;
+using BooWin.view.viewmodel;
+using io.github.toyota32k.BooLib.Utils;
 using Microsoft.Graphics.Canvas.UI.Xaml;
-using System;
-using Windows.UI;
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using System;
+using System.Collections.Generic;
+using Windows.UI;
 using Colors = Microsoft.UI.Colors;
 using DispatcherQueue = Microsoft.UI.Dispatching.DispatcherQueue;
-using BooWin.view.viewmodel;
-using Microsoft.UI.Dispatching;
-using System.Collections.Generic;
-using BooWin.model;
 
 // To learn more about WinUI, the WinUI project structure,
 // and more about our project templates, see: http://aka.ms/winui-project-info.
@@ -26,6 +27,8 @@ namespace BooWin.view.parts;
  * 描画される矩形は「有効/無効 × 左/右」の 4 パターンの色・高さを持つ。
  */
 public sealed partial class ChapterRangeView : UserControl {
+    private static readonly UtLog Logger = new UtLog("ChapterRangeView");
+
     #region ViewModel DependencyProperty
     public static readonly DependencyProperty ViewModelProperty =
         DependencyProperty.Register(
@@ -69,7 +72,7 @@ public sealed partial class ChapterRangeView : UserControl {
 
     #endregion
 
-
+    
     #region Initialization
 
     public ChapterRangeView() {
@@ -104,7 +107,7 @@ public sealed partial class ChapterRangeView : UserControl {
         if (null != mCanvas) {
             mCanvas.RemoveFromVisualTree();
             mCanvas = null;
-            ViewModel?.Logger.Debug("ChapterRangeView: RemoveFromVisualTree");
+            Logger.Debug("ChapterRangeView: RemoveFromVisualTree");
         }
     }
 

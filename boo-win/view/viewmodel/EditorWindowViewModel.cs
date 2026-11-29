@@ -19,7 +19,7 @@ using System.Threading.Tasks;
 
 namespace BooWin.view.viewmodel; 
 public class EditorWindowViewModel : IItemService {
-    public UtLog Logger = new UtLog("Editor");
+    private readonly UtLog Logger = new UtLog("EditorWindowViewModel");
     private IDialogService _dialogService;
     private IPageService _pageService;
     private ISettingsService _settingsService;
@@ -160,6 +160,7 @@ public class EditorWindowViewModel : IItemService {
                     .SetIdentifier("SaveVideoAs")
                     .AddFileType("Video", ".mp4")
                     .SetDefaultFileExtension(".mp4")
+                    .SetSuggestedFileName(item.Name)
                     .SetSuggestedStartLocation(PickerLocationId.VideosLibrary)
                     .ShowOverwritePrompt(true)
                     .PickAsync();

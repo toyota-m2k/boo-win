@@ -26,7 +26,6 @@ public interface ICategory {
     }
 }
 public class  Category : ICategory {
-
     [JsonPropertyName("label")]
     public string Name { get; set; } = "";
     [JsonPropertyName("sort")]
@@ -69,6 +68,8 @@ public class BuiltInCategory : ICategory {
 }
 
 public class CategorySupport {
+    private static readonly UtLog Logger = new UtLog("CategorySupport");
+
     public List<ICategory> Categories { get; }
     public bool IsSupported => Categories.Count > 0;
     public bool AllowReadWrite { get; set; } = false;
@@ -112,7 +113,7 @@ public class CategorySupport {
             }
         }
         catch (Exception ex) {
-            BooApi.Logger.Error(ex);
+            Logger.Error(ex);
         }
         return Empty;
     }

@@ -8,6 +8,8 @@ using System.Text.Json.Serialization;
 namespace BooWin.model;
 
 public class Chapter {
+    private static readonly UtLog Logger = new UtLog("Chapter");
+
     [JsonPropertyName("position")]
     public long Position { get; set; }
     [JsonPropertyName("label")]
@@ -29,7 +31,7 @@ public class Chapter {
                     }
                 }
             } catch(Exception e) {
-                BooApi.Logger.Error(e);
+                Logger.Error(e);
             }
         }
         return new List<Chapter>();

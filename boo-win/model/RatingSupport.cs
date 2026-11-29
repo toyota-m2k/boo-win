@@ -22,6 +22,7 @@ public class Rating {
 }
 
 public class RatingSupport {
+    private static readonly UtLog Logger = new UtLog("RatingSupport");
     public int DefaultRating { get; set; } = 3;
     public List<Rating> Ratings { get; set; }
     public bool IsSupported => Ratings.Count > 0;
@@ -50,7 +51,7 @@ public class RatingSupport {
             }
         }
         catch (Exception ex) {
-            BooApi.Logger.Error(ex);
+            Logger.Error(ex);
         }
         return Empty;
     }

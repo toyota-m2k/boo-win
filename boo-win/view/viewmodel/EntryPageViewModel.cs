@@ -20,7 +20,7 @@ using System.Threading.Tasks;
 namespace BooWin.view.viewmodel; 
 
 public class EntryPageViewModel {
-    public UtLog Logger = new UtLog("EPVM");
+    private readonly UtLog Logger = new UtLog("EntryPageViewModel");
     private readonly ISettingsService _settingsService;
     private readonly IMainThreadService _mainThreadService;
     private readonly IDialogService _dialogService;

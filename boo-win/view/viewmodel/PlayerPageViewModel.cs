@@ -21,7 +21,7 @@ namespace BooWin.view.viewmodel;
 
 public class PlayerPageViewModel
 {
-    public UtLog Logger = new UtLog("PlayerPage");
+    private readonly UtLog Logger = new UtLog("PlayerPageViewModel");
 
     #region DI
     private readonly IAppConfigService _appConfigService;

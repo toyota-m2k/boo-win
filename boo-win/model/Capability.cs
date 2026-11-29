@@ -5,6 +5,7 @@ using System.Text;
 
 namespace BooWin.model; 
 public class Capability {
+    private static readonly UtLog Logger = new UtLog("Capability");
     public string ServerName { get; }
     public int Version { get; }
 
@@ -84,7 +85,7 @@ public class Capability {
             var authentication = json.GetBool("authentication");
             return new Capability(serverName, version, root, category, rating, mark, chapter, hasView, types, categoryLabel, authentication, propCmd);
         } catch(Exception e) {
-            BooApi.Logger.Error(e);
+            Logger.Error(e);
             return null;
         }
         

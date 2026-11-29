@@ -1,6 +1,7 @@
 using BooWin.DI.contract;
 using BooWin.view.viewmodel;
 using io.github.toyota32k.BooLib.Utils;
+using Microsoft.Extensions.Logging;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using System;
@@ -14,6 +15,8 @@ using Windows.Media.Playback;
 namespace BooWin.view.parts;
 
 public sealed partial class PlayerView : UserControl {
+    private static readonly UtLog Logger = new UtLog("PlayerView");
+
     #region ViewModel DependencyProperty
     public static readonly DependencyProperty ViewModelProperty =
         DependencyProperty.Register(
@@ -95,6 +98,7 @@ public sealed partial class PlayerView : UserControl {
             () => {
                 session.PlaybackStateChanged += vm.OnPlaybackStateChanged;
                 session.NaturalDurationChanged += vm.OnNaturalDurationChanged;
+                session.PositionChanged += vm.OnPlaybackPositionChanged;
                 player.MediaFailed += vm.OnMediaFailed;
                 player.MediaEnded += vm.OnMediaEnded;
 
@@ -106,6 +110,7 @@ public sealed partial class PlayerView : UserControl {
             () => {
                 session.PlaybackStateChanged -= vm.OnPlaybackStateChanged;
                 session.NaturalDurationChanged -= vm.OnNaturalDurationChanged;
+                session.PositionChanged -= vm.OnPlaybackPositionChanged;
                 player.MediaFailed -= vm.OnMediaFailed;
                 player.MediaEnded -= vm.OnMediaEnded;
             }),
@@ -118,6 +123,7 @@ public sealed partial class PlayerView : UserControl {
                     vm.LoadChapter(item);
                 }
                 else {
+                    Logger.Debug("SourceMediaItem: cleared to null");
                     player.Pause();
                     player.Source = null;
                     vm.LoadChapter(null);   // clear
@@ -129,13 +135,15 @@ public sealed partial class PlayerView : UserControl {
             }
             else {
                 mTrackingTimer?.Stop();
+                UpdatePlayingPosition();
             }
         }),
         vm.PlayCommand.Subscribe(_ => {
+            Logger.Debug("Play by command.");
             player.Play();
         }),
         vm.PauseCommand.Subscribe(_ => {
-            vm.Logger.Debug("Paused by command.");
+            Logger.Debug("Paused by command.");
             player.Pause();
         }),
         vm.PlayerSeekToCommand.Subscribe(SeekTo),
@@ -228,25 +236,6 @@ public sealed partial class PlayerView : UserControl {
 
     #endregion
 
-    #region Super High Speed Play
-
-    private DispatcherTimer? mHighSpeedTimer = null;
-    private void StartSuperHighSpeedPlay() {
-        if (mHighSpeedTimer != null) return;
-        mHighSpeedTimer = new DispatcherTimer() {
-            Interval = TimeSpan.FromMilliseconds(100),
-        };
-        mHighSpeedTimer.Tick += (s, e) => {
-            var viewModel = ViewModel;
-            if (viewModel != null && mSession != null) {
-                var pos = (long)Math.Round(mSession.Position.TotalMilliseconds);
-                SeekTo(pos + 1000);   // 1秒進める
-            }
-        };
-        mHighSpeedTimer.Start();
-    }
-
-    #endregion
 }
 
 

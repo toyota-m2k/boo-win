@@ -28,7 +28,7 @@ namespace BooWin {
     /// </summary>
     public partial class App : Application {
         private MainWindow? _window;
-        public static UtLog Logger = new UtLog("BooWin");
+        private static readonly UtLog Logger = new UtLog("App");
 
         private ServiceProvider Services { get; }
         private IServiceScope MainScope { get; }

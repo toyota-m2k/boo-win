@@ -12,7 +12,7 @@ using System.Threading.Tasks;
 namespace BooWin.DI.implement;
 
 public class ClientService : IClientService {
-    public UtLog Logger = new UtLog("ClientService");
+    private UtLog Logger = new UtLog("ClientService");
 
     public ClientService(IHttpClientFactory httpClientFactory, IDialogService dialogService) {
         _httpClientFactory = httpClientFactory;

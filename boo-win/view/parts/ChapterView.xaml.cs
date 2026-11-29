@@ -1,8 +1,14 @@
+using BooWin.model;
 using BooWin.view.viewmodel;
+using io.github.toyota32k.BooLib.Utils;
 using Microsoft.Graphics.Canvas;
 using Microsoft.Graphics.Canvas.Geometry;
 using Microsoft.Graphics.Canvas.UI;
 using Microsoft.Graphics.Canvas.UI.Xaml;
+using Microsoft.UI.Input;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
@@ -10,13 +16,8 @@ using System.Threading.Tasks;
 using Windows.Foundation;
 using Windows.UI;
 using Windows.UI.Core;
-using Microsoft.UI.Input;
-using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Input;
 using Colors = Microsoft.UI.Colors;
 using DispatcherQueue = Microsoft.UI.Dispatching.DispatcherQueue;
-using BooWin.model;
 
 // To learn more about WinUI, the WinUI project structure,
 // and more about our project templates, see: http://aka.ms/winui-project-info.
@@ -29,6 +30,8 @@ namespace BooWin.view.parts;
  * こちらは有効/無効を区別できる ChapterInfo の配列を、ベクター画像（Path）で表示する。
  */
 public sealed partial class ChapterView : UserControl {
+    private static readonly UtLog Logger = new UtLog("ChapterView");
+
 
     #region ViewModel DependencyProperty
     public static readonly DependencyProperty ViewModelProperty =
@@ -120,7 +123,7 @@ public sealed partial class ChapterView : UserControl {
         if (null != mCanvas) {
             mCanvas.RemoveFromVisualTree();
             mCanvas = null;
-            ViewModel?.Logger.Debug("ChapterView: RemoveFromVisualTree");
+            Logger.Debug("ChapterView: RemoveFromVisualTree");
         }
     }
 

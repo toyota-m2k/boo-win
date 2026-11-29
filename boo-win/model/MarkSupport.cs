@@ -21,6 +21,7 @@ public class Mark {
 }
 
 public class MarkSupport {
+    private static readonly UtLog Logger = new UtLog("MarkSupport");
     public List<Mark> Marks { get; set; }
 
     public bool IsSupported => Marks.Count > 0;
@@ -44,7 +45,7 @@ public class MarkSupport {
                 }
             }
             catch (Exception e) {
-                BooApi.Logger.Error(e);
+                Logger.Error(e);
             }
         }
         return Empty;

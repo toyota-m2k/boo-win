@@ -19,7 +19,7 @@ namespace BooWin.model.google;
  * https://developers.google.com/photos/picker/reference/rest
  */
 public class GooglePhotosPickerService : IDisposable {
-    private static readonly UtLog Logger = new UtLog("GPPS");
+    private readonly UtLog Logger = new UtLog("GooglePhotosPickerService");
 
     // ビルド時に secrets.props または環境変数から生成される（Secrets.g.cs）
     private const string CLIENT_ID = Secrets.GoogleClientId;

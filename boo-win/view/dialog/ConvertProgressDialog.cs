@@ -21,7 +21,7 @@ public sealed partial class ConvertProgressDialog : ContentDialog {
     private readonly DispatcherQueue _dispatcherQueue;
     private IConvertResult? _result = null;
     private bool _completed = false;
-    public UtLog Logger = new UtLog("CPDlg");
+    private readonly UtLog Logger = new UtLog("ConvertProgressDialog");
     private ConvertProgressDialog(Func<CancellationToken, Progress, Task<IConvertResult>> process) {
         _process = process;
         _dispatcherQueue = DispatcherQueue.GetForCurrentThread();

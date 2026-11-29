@@ -8,6 +8,8 @@ using System.Text.Json;
 namespace BooWin.model; 
 
 public class MediaItemList {
+    private static readonly UtLog Logger = new UtLog("MediaItemList");
+
     public List<IMediaItem> Items { get; }
 
     public long ListTime { get; }
@@ -36,7 +38,7 @@ public class MediaItemList {
                 return new MediaItemList(items, 0);
             }
             catch (Exception ex) {
-                BooApi.Logger.Error(ex);
+                Logger.Error(ex);
             }
         }
         return Empty;

@@ -14,7 +14,7 @@ using Windows.Media.Playback;
 namespace BooWin.view.viewmodel;
 
 public class PlayerViewModel {
-    public UtLog Logger = new UtLog("Player");
+    private UtLog Logger = new UtLog("PlayerViewModel");
 
     #region DI
 
@@ -285,6 +285,9 @@ public class PlayerViewModel {
                 PlayerState.Value = MediaPlayerState.PLAYING;
                 return;
         }
+    }
+
+    public void OnPlaybackPositionChanged(MediaPlaybackSession sender, object args) {
     }
 
     public void OnMediaFailed(MediaPlayer sender, MediaPlayerFailedEventArgs args) {

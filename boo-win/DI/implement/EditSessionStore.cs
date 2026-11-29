@@ -10,7 +10,7 @@ using System.Text.Json;
 namespace BooWin.DI.implement;
 
 public class EditSessionStore : IEditSessionStore {
-    private static readonly UtLog Logger = new UtLog("Session");
+    private static readonly UtLog Logger = new UtLog("EditSessionStore");
     private static readonly JsonSerializerOptions JsonOptions = new() {
         WriteIndented = true,
         PropertyNameCaseInsensitive = true,

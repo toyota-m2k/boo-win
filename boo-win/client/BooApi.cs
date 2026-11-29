@@ -23,7 +23,7 @@ public class BooApi : IDisposable {
     private const string CT_JSON = "application/json";
     private const string CT_TEXT = "text/plain";
 
-    public static UtLog Logger = new UtLog("BooApi");
+    private UtLog Logger = new UtLog("BooApi");
     private PeerHost Host { get; }
     private IDialogService _dialogService;
 
