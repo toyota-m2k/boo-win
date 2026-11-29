@@ -26,6 +26,7 @@ public class PlayerViewModel {
     #endregion
 
     public SynchronizationContext UIContext => _pageService.UIContext;
+    public ReactiveProperty<bool> AutoPlay = new(true);
 
 
 

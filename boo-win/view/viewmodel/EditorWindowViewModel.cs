@@ -59,6 +59,7 @@ public class EditorWindowViewModel : IItemService {
         _settingsService = settingsService;
         _sessionStore = sessionStore;
         PlayerModel = new PlayerViewModel(this, dialogService, pageService, settingsService, forEditor: true);
+        PlayerModel.AutoPlay.Value = false;
         ConvertModel = new MediaConvertViewModel(settingsService, dialogService);
         ConvertModel.SaveAsCommand.Subscribe(SaveAsAsync);
         ConvertModel.SetupFFMpegPathCommand.Subscribe(SetupFFMpegPath);

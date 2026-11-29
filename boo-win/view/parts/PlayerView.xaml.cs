@@ -113,7 +113,7 @@ public sealed partial class PlayerView : UserControl {
             vm.SourceMediaItem.Subscribe(item => {
                 var url = item!=null ? vm.GetItemUrl(item) : null;
                 if (url != null) {
-                    player.AutoPlay = true;
+                    player.AutoPlay = vm.AutoPlay.Value;
                     player.SetUriSource(url);
                     vm.LoadChapter(item);
                 }
