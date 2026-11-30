@@ -1,7 +1,5 @@
-using BooWin.DI.contract;
 using BooWin.view.viewmodel;
 using io.github.toyota32k.BooLib.Utils;
-using Microsoft.Extensions.Logging;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using System;

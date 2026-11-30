@@ -16,9 +16,11 @@
         PointerMoved="OnPointerMoved"
         >
         <MediaPlayerElement 
-                x:Name="mPlayerElement" 
-                Stretch="Uniform"
-                AreTransportControlsEnabled="False"
+            x:Name="mPlayerElement" 
+            Stretch="Uniform"
+            AreTransportControlsEnabled="False"
+            IsTabStop="False"
+            IsTapEnabled="False"
                 />
         <local:AVControlPanel
             PointerEntered="OnControlPanelMouseEnter"

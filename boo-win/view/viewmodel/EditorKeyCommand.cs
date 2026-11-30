@@ -1,18 +1,16 @@
 ﻿using io.github.toyota32k.BooLib.Utils;
 using Microsoft.UI.Xaml;
-using Reactive.Bindings;
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Windows.Input;
 using Windows.System;
-using static BooWin.model.MediaSorter;
 using static BooWin.view.viewmodel.EditorKeyCommand.PlayerCommands;
 
 namespace BooWin.view.viewmodel;
 
 public class EditorKeyCommand {
+    private UtLog Logger = new UtLog("EditorKeyCommand");
     private KeyCommandManager Manager = new KeyCommandManager();
     public class PlayerCommands {
         public enum ID {
@@ -175,7 +173,38 @@ public class EditorKeyCommand {
         if (enable) {
             Enable();
         }
+        //FocusManager.LosingFocus += (s, e) => {
+        //    Logger.Debug($"LosingFocus: {e.OldFocusedElement} -> {e.NewFocusedElement} State={e.FocusState} Device={e.InputDevice} Direction={e.Direction}");
+        //    if (e.OldFocusedElement is DependencyObject old) {
+        //        DumpParent(old);
+        //    }
+        //};
+        //FocusManager.GotFocus += (s, e) => {
+        //    Logger.Debug($"Focus -> {e.NewFocusedElement}");
+        //    DumpParent(e.NewFocusedElement);
+        //};
+
     }
+
+    //public void DumpParent(DependencyObject? e) {
+    //    var sb = new StringBuilder();
+    //    sb.AppendLine("Parent hierarchy:");
+    //    int depth = 0;
+    //    for (var current = e; current != null; current = VisualTreeHelper.GetParent(current)) {
+    //        var name = (current as FrameworkElement)?.Name;
+    //        sb.Append(new string(' ', depth * 2))
+    //          .Append(current.GetType().FullName);
+    //        if (!string.IsNullOrEmpty(name)) {
+    //            sb.Append($" Name=\"{name}\"");
+    //        }
+    //        if (current is UIElement ui) {
+    //            sb.Append($" Visibility={ui.Visibility} IsTabStop={(current as Control)?.IsTabStop}");
+    //        }
+    //        sb.AppendLine();
+    //        depth++;
+    //    }
+    //    Logger.Debug(sb.ToString());
+    //}
 
     public void Enable() {
         if (_owner?.TryGetTarget(out var owner) == true) {

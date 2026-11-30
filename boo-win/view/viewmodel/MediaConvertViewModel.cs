@@ -5,11 +5,9 @@ using Microsoft.UI;
 using Microsoft.UI.Xaml.Media;
 using Reactive.Bindings;
 using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Reactive.Linq;
-using System.Text;
 
 namespace BooWin.view.viewmodel;
 
