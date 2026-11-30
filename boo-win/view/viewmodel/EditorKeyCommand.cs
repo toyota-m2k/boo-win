@@ -61,6 +61,7 @@ public class EditorKeyCommand {
             //TRIM_RESET_END,
 
             CHAPTER_ADD,
+            CHAPTER_REMOVE,
             CHAPTER_TOGGLE,
             CHAPTER_SET_BEGIN,
             CHAPTER_SET_COMMIT,
@@ -106,6 +107,7 @@ public class EditorKeyCommand {
             CMD(ID.CHAPTER_NEXT, "Next Chapter", "Go to the next chapter", viewModel.PlayerModel.ChapterModel.NextChapterCommand),
             CMD(ID.CHAPTER_PREV, "Prev Chapter", "Go to the previous chapter", viewModel.PlayerModel.ChapterModel.PrevChapterCommand),
             CMD(ID.CHAPTER_ADD, "Add Chapter", "Add a new chapter", viewModel.PlayerModel.ChapterModel.AddChapterCommand),
+            CMD(ID.CHAPTER_REMOVE, "Remove Chapter", "Add a new chapter", viewModel.PlayerModel.ChapterModel.RemoveChapterCommand),
             CMD(ID.CHAPTER_TOGGLE, "Toggle Chapter", "Toggle chapter enabled state.", viewModel.PlayerModel.ChapterModel.ToggleSkipChapterCommand),
             CMD(ID.CHAPTER_UNDO, "Undo", "Undo chapter editing", viewModel.PlayerModel.ChapterModel.UndoCommand),
             CMD(ID.CHAPTER_REDO, "Redo", "Redo chapter editing", viewModel.PlayerModel.ChapterModel.RedoCommand),
@@ -141,7 +143,8 @@ public class EditorKeyCommand {
         //AssignSingleKeyCommand(ID.CLOSE, VirtualKey.Escape);
         AssignSingleKeyCommand(ID.CHAPTER_TOGGLE, VirtualKey.V);
         AssignSingleKeyCommand(ID.CHAPTER_ADD, VirtualKey.B);
-        
+        AssignControlKeyCommand(ID.CHAPTER_REMOVE, VirtualKey.B);
+
         AssignSingleKeyCommand(ID.CHAPTER_SET_BEGIN, VirtualKey.U);
         AssignSingleKeyCommand(ID.CHAPTER_SET_COMMIT, VirtualKey.I);
         AssignSingleKeyCommand(ID.CHAPTER_SET_CANCEL, VirtualKey.Y);

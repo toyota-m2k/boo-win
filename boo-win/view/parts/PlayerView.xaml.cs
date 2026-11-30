@@ -201,14 +201,15 @@ public sealed partial class PlayerView : UserControl {
     }
 
     private void OnPlayerTapped(object sender, Microsoft.UI.Xaml.Input.TappedRoutedEventArgs e) {
-        var viewModel = ViewModel;
-        if (viewModel == null) return;
-        if (viewModel.IsPlaying.Value) {
-            viewModel.PauseCommand.Execute();
-        }
-        else {
-            viewModel.PlayCommand.Execute();
-        }
+        ViewModel?.TogglePlay();
+        //var viewModel = ViewModel;
+        //if (viewModel == null) return;
+        //if (viewModel.IsPlaying.Value) {
+        //    viewModel.PauseCommand.Execute();
+        //}
+        //else {
+        //    viewModel.PlayCommand.Execute();
+        //}
     }
 
     #region Show/Hide Control Panel
