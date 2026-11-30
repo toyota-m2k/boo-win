@@ -304,11 +304,13 @@ public class PlayerViewModel {
     public void OnMediaEnded(MediaPlayer sender, object args) {
         Logger.Error("On Media Ended");
         MediaEnded.Value = true;
+        StopSuperHighSpeedPlay();
         if (ContinuousPlayback.Value) {
             NextItemCommand.Execute();
         }
     }
     #endregion
+
 
     #region for Key Command
 

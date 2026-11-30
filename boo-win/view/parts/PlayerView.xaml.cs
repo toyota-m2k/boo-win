@@ -138,6 +138,20 @@ public sealed partial class PlayerView : UserControl {
         }),
         vm.PlayCommand.Subscribe(_ => {
             Logger.Debug("Play by command.");
+            // 再生を開始しようとしている位置が無効区間なら、次の有効区間を探し、
+            // 現在位置より後ろに有効区間がなければ、先頭（の有効位置）から再生を始める。
+            if (mSession != null) {
+                var pos = (long)Math.Round(mSession.Position.TotalMilliseconds);
+                var chapter = vm.ChapterModel.GetChapterAt(pos);
+                if (chapter != null && !chapter.Enabled) {
+                    chapter = vm.ChapterModel.NextEnabledChapter(pos);
+                    if (chapter == null) {
+                        pos = vm.ChapterModel.FirstEnabledPosition();
+                        SeekTo(pos);
+                    }
+                }
+            }
+            vm.MediaEnded.Value = false;
             player.Play();
         }),
         vm.PauseCommand.Subscribe(_ => {
@@ -175,6 +189,8 @@ public sealed partial class PlayerView : UserControl {
             vm.ChapterModel.CurrentChapter.Value = chapter;
         }
     }
+
+
     private void UpdatePlayingPosition() {
         var viewModel = ViewModel;
         if (viewModel != null && mSession != null && mInternalPlayer != null) {
@@ -185,7 +201,7 @@ public sealed partial class PlayerView : UserControl {
 
             var pos = (long)Math.Round(mSession.Position.TotalMilliseconds);
             var chapter = viewModel.ChapterModel.GetChapterAt(pos);
-            if (chapter!=null && !chapter.Enabled) {
+            if (chapter != null && !chapter.Enabled) {
                 chapter = viewModel.ChapterModel.NextEnabledChapter(pos);
                 if (chapter != null) {
                     pos = chapter.Position;
@@ -193,6 +209,7 @@ public sealed partial class PlayerView : UserControl {
                 }
                 else {
                     mInternalPlayer.Pause();
+                    viewModel.OnMediaEnded(mInternalPlayer, this);
                 }
             }
             viewModel.PlayerPosition.Value = pos;

@@ -329,6 +329,26 @@ public class ChapterListViewModel
         }
     }
 
+    ///**
+    // * 現在位置から後方で、最も近い有効区間の位置を返す。
+    // */
+    //public (long?, Chapter?) GetNextPlayableChapter(long pos) {
+    //    var chapter = GetChapterAt(pos);
+    //    if (chapter != null && !chapter.Enabled) {
+    //        // posは無効化チャプター内に位置している
+    //        // 次の有効チャプターの先頭を探す
+    //        chapter = NextEnabledChapter(pos);
+    //        if (chapter != null) {
+    //            return (chapter.Position, chapter);
+    //        }
+    //        else {
+    //            return (null, null);
+    //        }
+    //    }
+    //    // 現在位置が有効
+    //    return (pos, chapter);
+    //}
+
     public long FirstEnabledPosition() {
         lock (mChapters) {
             return (EnabledRanges.Count > 0) ? EnabledRanges.First().Start : 0L;
