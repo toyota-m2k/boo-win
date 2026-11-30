@@ -7,6 +7,7 @@ using Reactive.Bindings;
 using System;
 using System.Collections.ObjectModel;
 using System.Linq;
+using System.Reactive.Concurrency;
 using System.Reactive.Linq;
 
 namespace BooWin.view.viewmodel;
@@ -35,7 +36,7 @@ public class MediaConvertViewModel {
     public ReactiveProperty<VideoResolution> Resolution = new(VideoResolution.HD);
     public VideoResolution[] ResolutionList { get; } = Enum.GetValues<VideoResolution>();
     public int MaxLengthInPixel => ResolutionToLength(Resolution.Value);
-    public ReactiveProperty<int> CRF = new(23);
+    public ReactiveProperty<int> CRF = new(ImmediateScheduler.Instance, 23);
     public ReadOnlyReactiveProperty<string> CRFHint { get; }
     public ReadOnlyReactiveProperty<Brush> CRFHintBrush { get; }
     public ReactiveProperty<int> MaxFrameRate = new(30);
