@@ -229,7 +229,24 @@
             Padding="16"
             BorderThickness="0,1,0,0"
             BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}">
+            <Grid ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
             <Button
+                x:Name="AnalyzeButton"
+                Grid.Column="0"
+                Height="40"
+                Width="40"
+                Padding="0"
+                ToolTipService.ToolTip="Media information"
+                Command="{x:Bind ViewModel.ConvertModel.AnalizeCommand, Mode=OneWay}">
+                <FontIcon Glyph="&#xE946;" FontSize="16"/>
+            </Button>
+            <Button
+                x:Name="ConvertButton"
+                Grid.Column="1"
                 HorizontalAlignment="Stretch"
                 Height="40"
                 Style="{StaticResource AccentButtonStyle}"
@@ -239,6 +256,7 @@
                     <TextBlock Text="Convert"/>
                 </StackPanel>
             </Button>
+            </Grid>
         </Border>
     </Grid>
 </UserControl>

@@ -17,7 +17,8 @@ using System.Reactive.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace BooWin.view.viewmodel; 
+namespace BooWin.view.viewmodel;
+
 public class EditorWindowViewModel : IItemService {
     private readonly UtLog Logger = new UtLog("EditorWindowViewModel");
     private IDialogService _dialogService;
@@ -63,6 +64,7 @@ public class EditorWindowViewModel : IItemService {
         ConvertModel = new MediaConvertViewModel(settingsService, dialogService);
         ConvertModel.SaveAsCommand.Subscribe(SaveAsAsync);
         ConvertModel.SetupFFMpegPathCommand.Subscribe(SetupFFMpegPath);
+        ConvertModel.AnalizeCommand.Subscribe(AnalyzeMedia);
         WindowTitle = TargetItem.Select(item => {
             var name = item?.Name;
             return string.IsNullOrEmpty(name) ? "Boo Editor" : name;
@@ -144,7 +146,8 @@ public class EditorWindowViewModel : IItemService {
     public Uri? GetItemUrl(IMediaItem item, string cmdName = "item") {
         if (item is IEditorItem editorItem) {
             return new Uri(Path.GetFullPath(editorItem.FilePath));
-        } else {
+        }
+        else {
             return null;
         }
     }
@@ -177,16 +180,17 @@ public class EditorWindowViewModel : IItemService {
             };
 
             var r = await ConvertProgressDialog.ShowAsync(_dialogService, "Saving Video", async (ct, progress) => {
-                if (ranges!=null) { 
-                    return await processor.TrimmingAsync(item.FilePath, outputFilePath, ranges.Select(it=>new PlayRange((uint)it.Start, (uint)it.End)).ToList(), progress, ct);
-                } else {
+                if (ranges != null) {
+                    return await processor.TrimmingAsync(item.FilePath, outputFilePath, ranges.Select(it => new PlayRange((uint)it.Start, (uint)it.End)).ToList(), progress, ct);
+                }
+                else {
                     return await processor.CompressAsync(item.FilePath, outputFilePath, progress, ct);
                 }
             });
 
-            if (r?.Result==true) { 
+            if (r?.Result == true) {
                 Logger.Info(r.ToString()!);
-                await _dialogService.ShowMessage("Saved", $"Video saved to:\n{outputFilePath}");
+                await MediaInfoDialog.ShowAsync(_dialogService, "Saved", r, $"Video saved to:\n{outputFilePath}");
             }
         }
     }
@@ -200,5 +204,15 @@ public class EditorWindowViewModel : IItemService {
 
     private async void KeyCommandHelp() {
         await _dialogService.ShowMessage("Key Map", KeyCommand.Help());
+    }
+
+    private async void AnalyzeMedia() {
+        if (TargetItem.Value is IEditorItem item) {
+            var processor = new MediaProcessor(ConvertModel.UseFFMpeg.Value);
+            var analysis = await processor.AnalyzeAsync(item.FilePath);
+            if (analysis != null) {
+                await MediaInfoDialog.ShowAsync(_dialogService, "Media Analysis", analysis);
+            }
+        }
     }
 }

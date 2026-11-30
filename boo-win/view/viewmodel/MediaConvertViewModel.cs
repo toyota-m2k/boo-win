@@ -70,6 +70,7 @@ public class MediaConvertViewModel {
     public ReactiveCommand SetupFFMpegPathCommand { get; } = new();
     public ReactiveCommand HideEditorPanelCommand { get; } = new();
     public ReactiveCommand ShowEditorPanelCommand { get; } = new();
+    public ReactiveCommand AnalizeCommand { get; } = new();
     private readonly ISettingsService _settingsService;
     private readonly IDialogService _dialogService;
 
