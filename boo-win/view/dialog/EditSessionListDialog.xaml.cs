@@ -30,6 +30,14 @@ public sealed partial class EditSessionListDialog : ContentDialog {
         IsPrimaryButtonEnabled = selected.Count > 0 && selected.All(it => it.IsValid);
     }
 
+    private bool _acceptedByDoubleTap;
+
+    private void OnItemDoubleTapped(object sender, Microsoft.UI.Xaml.Input.DoubleTappedRoutedEventArgs e) {
+        if (!IsPrimaryButtonEnabled) return;
+        _acceptedByDoubleTap = true;
+        Hide();
+    }
+
     private void OnDeleteClick(object sender, RoutedEventArgs e) {
         foreach (var session in SelectedSessions) {
             _store.Delete(session.SessionId, deleteCache: App.FindEditorWindow(session.SessionId) == null);
@@ -54,7 +62,7 @@ public sealed partial class EditSessionListDialog : ContentDialog {
             .CloseButton("Close", false, null)
             .Customize(dlg => dlg.IsPrimaryButtonEnabled = false)
             .ShowAsync();
-        if (result != ContentDialogResult.Primary) {
+        if (result != ContentDialogResult.Primary && !dialog._acceptedByDoubleTap) {
             return new List<EditSession>();
         }
         return dialog.SelectedSessions;

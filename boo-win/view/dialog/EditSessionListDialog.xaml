@@ -20,7 +20,8 @@
             MaxHeight="400"
             SelectionMode="Extended"
             ItemsSource="{x:Bind Sessions}"
-            SelectionChanged="OnSelectionChanged">
+            SelectionChanged="OnSelectionChanged"
+            DoubleTapped="OnItemDoubleTapped">
             <ListView.ItemTemplate>
                 <DataTemplate x:DataType="editor:EditSession">
                     <StackPanel Orientation="Vertical" Padding="0,4">

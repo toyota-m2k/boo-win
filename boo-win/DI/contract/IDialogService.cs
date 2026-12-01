@@ -1,15 +1,16 @@
 ﻿using Microsoft.UI.Xaml.Controls;
 using System;
 using System.Threading.Tasks;
+using Windows.Foundation;
 
 namespace BooWin.DI.contract;
 
 public interface IDialogBuilder {
     IDialogBuilder Content(object content);
     IDialogBuilder Title(string title);
-    IDialogBuilder PrimaryButton(string text, bool isDefault, Action? onClick);
-    IDialogBuilder SecondaryButton(string text, bool isDefault, Action? onClick);
-    IDialogBuilder CloseButton(string text, bool isDefault, Action? onClick);
+    IDialogBuilder PrimaryButton(string text, bool isDefault, TypedEventHandler<ContentDialog, ContentDialogButtonClickEventArgs>? onClick);
+    IDialogBuilder SecondaryButton(string text, bool isDefault, TypedEventHandler<ContentDialog, ContentDialogButtonClickEventArgs>? onClick);
+    IDialogBuilder CloseButton(string text, bool isDefault, TypedEventHandler<ContentDialog, ContentDialogButtonClickEventArgs>? onClick);
     IDialogBuilder OnClose(Action? onClose);
     IDialogBuilder Customize(Action<ContentDialog> customize);
 

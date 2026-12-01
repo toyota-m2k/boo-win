@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using System;
 using System.Threading.Tasks;
+using Windows.Foundation;
 
 namespace BooWin.DI.implement;
 
@@ -36,35 +37,35 @@ class DialogBuilder : IDialogBuilder {
         return this;
     }
 
-    public IDialogBuilder PrimaryButton(string text, bool isDefault, Action? onClick) {
+    public IDialogBuilder PrimaryButton(string text, bool isDefault, TypedEventHandler<ContentDialog, ContentDialogButtonClickEventArgs>? onClick) {
         Dialog.PrimaryButtonText = text;
         if (isDefault) {
             Dialog.DefaultButton = ContentDialogButton.Primary;
         }
         if (onClick != null) {
-            Dialog.PrimaryButtonClick += (s, e) => onClick();
+            Dialog.PrimaryButtonClick += onClick;
         }
         return this;
     }
-
-    public IDialogBuilder SecondaryButton(string text, bool isDefault, Action? onClick) {
+    
+    public IDialogBuilder SecondaryButton(string text, bool isDefault, TypedEventHandler<ContentDialog, ContentDialogButtonClickEventArgs>? onClick) {
         Dialog.SecondaryButtonText = text;
         if (isDefault) {
             Dialog.DefaultButton = ContentDialogButton.Secondary;
         }
         if (onClick != null) {
-            Dialog.SecondaryButtonClick += (s, e) => onClick();
+            Dialog.SecondaryButtonClick += onClick;
         }
         return this;
     }
 
-    public IDialogBuilder CloseButton(string text, bool isDefault, Action? onClick) {
+    public IDialogBuilder CloseButton(string text, bool isDefault, TypedEventHandler<ContentDialog, ContentDialogButtonClickEventArgs>? onClick) {
         Dialog.CloseButtonText = text;
         if (isDefault) {
             Dialog.DefaultButton = ContentDialogButton.Close;
         }
         if (onClick != null) {
-            Dialog.CloseButtonClick += (s, e) => onClick();
+            Dialog.CloseButtonClick += onClick;
         }
         return this;
     }

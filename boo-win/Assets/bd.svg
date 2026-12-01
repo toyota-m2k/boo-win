@@ -1,6 +1,6 @@
 ﻿<svg xmlns="http://www.w3.org/2000/svg"
-     width="256"
-     height="256"
+     width="24"
+     height="24"
      viewBox="0 0 24 24">
 
   <defs>
@@ -44,10 +44,8 @@
 
   </defs>
 
-  <rect width="24" height="24" 
-        rx="12"
-      fill="url(#bg)"/>
-
+  <circle cx="12" cy="12" r="12"
+          fill="url(#bg)"/>
 
   <!-- Collar -->
   <path d="M 6 1Q 6 4 12 6 9 7.5 8 13 4.34 8.8 4.5 7Z M 18 1Q 18 4 12 6 15 7.5 16 13 19.66 8.8 19.5 7Z"

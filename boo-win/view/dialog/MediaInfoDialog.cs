@@ -1,5 +1,6 @@
 using BooWin.DI.contract;
 using io.github.toyota32k.BooLib.Media;
+using io.github.toyota32k.BooLib.Utils;
 using Microsoft.UI.Text;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -198,6 +199,11 @@ public sealed partial class MediaInfoDialog : ContentDialog {
         await dialogService
             .Builder(new MediaInfoDialog(result, message))
             .Title(title)
-            .ShowConfirm();
+            .CloseButton("Close", isDefault:true, onClick:null)
+            .PrimaryButton("Play", isDefault:false, onClick: (_,e) => {
+                e.Cancel = true;
+                FileUtil.OpenWithAssociatedApp(result.After.FilePath);
+            })
+            .ShowAsync();
     }
 }

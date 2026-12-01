@@ -19,11 +19,15 @@ $targets = @(
 	@{ Name = 'LockScreenLogo.scale-200.png';                      W = 48;   H = 48;  Icon = 48  }
 	@{ Name = 'Square150x150Logo.scale-200.png';                   W = 300;  H = 300; Icon = 300 }
 	@{ Name = 'Square44x44Logo.scale-200.png';                     W = 88;   H = 88;  Icon = 88  }
-	@{ Name = 'Square44x44Logo.targetsize-24_altform-unplated.png'; W = 24;   H = 24;  Icon = 24  }
 	@{ Name = 'StoreLogo.png';                                     W = 50;   H = 50;  Icon = 50  }
 	@{ Name = 'Wide310x150Logo.scale-200.png';                     W = 620;  H = 300; Icon = 300 }
 	@{ Name = 'SplashScreen.scale-200.png';                        W = 1240; H = 600; Icon = 600 }
 )
+# タスクバー/スタートメニュー用 (プレートなし)
+foreach ($n in 16,20,24,30,32,36,40,48,60,64,72,80,96,256) {
+	$targets += @{ Name = "Square44x44Logo.targetsize-${n}_altform-unplated.png";      W = $n; H = $n; Icon = $n }
+	$targets += @{ Name = "Square44x44Logo.targetsize-${n}_altform-lightunplated.png"; W = $n; H = $n; Icon = $n }
+}
 
 foreach ($t in $targets) {
 	$out = Join-Path $OutDir $t.Name
@@ -36,4 +40,4 @@ foreach ($t in $targets) {
 }
 
 $out = Join-Path $OutDir 'WindowIcon.ico'
-magick $Source -background none -define icon:auto-resize=16,20,24,32,40,48,64,128,256 $out
+magick -background none -density 1024 $Source -define icon:auto-resize=16,20,24,32,40,48,64,128,256 $out
