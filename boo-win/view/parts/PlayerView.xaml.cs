@@ -151,7 +151,7 @@ public sealed partial class PlayerView : UserControl {
                     }
                 }
             }
-            vm.MediaEnded.Value = false;
+            //vm.MediaEnded.Value = false;
             player.Play();
         }),
         vm.PauseCommand.Subscribe(_ => {
@@ -181,10 +181,14 @@ public sealed partial class PlayerView : UserControl {
     }
     private void SeekTo(long pos) {
         var vm = ViewModel;
-        if (mSession != null && vm!=null) {
-            pos = Math.Max(0, Math.Min(pos, (long)Math.Round(mSession.NaturalDuration.TotalMilliseconds)));
+        if (mSession != null && vm!=null && mInternalPlayer!=null) {
+            var duration = (long)Math.Floor(mSession.NaturalDuration.TotalMilliseconds);
+            pos = Math.Clamp(pos, 0, duration);
             mSession.Position = TimeSpan.FromMilliseconds(pos);
             vm.PlayerPosition.Value = pos;
+            if (pos == duration) {
+                vm.OnMediaEnded(mInternalPlayer, this);
+            }
             var chapter = vm.ChapterModel.GetChapterAt(pos);
             vm.ChapterModel.CurrentChapter.Value = chapter;
         }

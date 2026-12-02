@@ -33,19 +33,19 @@
 	<!-- ファイル関連付け (「プログラムから開く」の候補に登録。既定アプリは変更しない) -->
 	<Component Id="FileAssociation" Directory="INSTALLFOLDER">
 	  <!-- ProgID -->
-	  <RegistryValue Root="HKLM" Key="Software\Classes\ButlerDeck.Video" Type="string" Value="boo-win Video" KeyPath="yes" />
-	  <RegistryValue Root="HKLM" Key="Software\Classes\ButlerDeck.Video\DefaultIcon" Type="string" Value="[INSTALLFOLDER]boo-win.exe,0" />
-	  <RegistryValue Root="HKLM" Key="Software\Classes\ButlerDeck.Video\shell\open\command" Type="string" Value="&quot;[INSTALLFOLDER]boo-win.exe&quot; &quot;%1&quot;" />
+	  <RegistryValue Root="HKLM" Key="Software\Classes\ButlerDeck.Video" Type="string" Value="ButlerDeck Video" KeyPath="yes" />
+	  <RegistryValue Root="HKLM" Key="Software\Classes\ButlerDeck.Video\DefaultIcon" Type="string" Value="[INSTALLFOLDER]ButlerDeck.exe,0" />
+	  <RegistryValue Root="HKLM" Key="Software\Classes\ButlerDeck.Video\shell\open\command" Type="string" Value="&quot;[INSTALLFOLDER]ButlerDeck.exe&quot; &quot;%1&quot;" />
 
-	  <!-- Applications\boo-win.exe -->
-	  <RegistryValue Root="HKLM" Key="Software\Classes\Applications\boo-win.exe" Name="FriendlyAppName" Type="string" Value="ButlerDeck" />
-	  <RegistryValue Root="HKLM" Key="Software\Classes\Applications\boo-win.exe\shell\open\command" Type="string" Value="&quot;[INSTALLFOLDER]boo-win.exe&quot; &quot;%1&quot;" />
-	  <RegistryValue Root="HKLM" Key="Software\Classes\Applications\boo-win.exe\SupportedTypes" Name=".mp4" Type="string" Value="" />
-	  <RegistryValue Root="HKLM" Key="Software\Classes\Applications\boo-win.exe\SupportedTypes" Name=".m4v" Type="string" Value="" />
-	  <RegistryValue Root="HKLM" Key="Software\Classes\Applications\boo-win.exe\SupportedTypes" Name=".mov" Type="string" Value="" />
-	  <RegistryValue Root="HKLM" Key="Software\Classes\Applications\boo-win.exe\SupportedTypes" Name=".wmv" Type="string" Value="" />
-	  <RegistryValue Root="HKLM" Key="Software\Classes\Applications\boo-win.exe\SupportedTypes" Name=".avi" Type="string" Value="" />
-	  <RegistryValue Root="HKLM" Key="Software\Classes\Applications\boo-win.exe\SupportedTypes" Name=".mkv" Type="string" Value="" />
+	  <!-- Applications\ButlerDeck.exe -->
+	  <RegistryValue Root="HKLM" Key="Software\Classes\Applications\ButlerDeck.exe" Name="FriendlyAppName" Type="string" Value="ButlerDeck" />
+	  <RegistryValue Root="HKLM" Key="Software\Classes\Applications\ButlerDeck.exe\shell\open\command" Type="string" Value="&quot;[INSTALLFOLDER]ButlerDeck.exe&quot; &quot;%1&quot;" />
+	  <RegistryValue Root="HKLM" Key="Software\Classes\Applications\ButlerDeck.exe\SupportedTypes" Name=".mp4" Type="string" Value="" />
+	  <RegistryValue Root="HKLM" Key="Software\Classes\Applications\ButlerDeck.exe\SupportedTypes" Name=".m4v" Type="string" Value="" />
+	  <RegistryValue Root="HKLM" Key="Software\Classes\Applications\ButlerDeck.exe\SupportedTypes" Name=".mov" Type="string" Value="" />
+	  <RegistryValue Root="HKLM" Key="Software\Classes\Applications\ButlerDeck.exe\SupportedTypes" Name=".wmv" Type="string" Value="" />
+	  <RegistryValue Root="HKLM" Key="Software\Classes\Applications\ButlerDeck.exe\SupportedTypes" Name=".avi" Type="string" Value="" />
+	  <RegistryValue Root="HKLM" Key="Software\Classes\Applications\ButlerDeck.exe\SupportedTypes" Name=".mkv" Type="string" Value="" />
 
 	  <!-- 拡張子 → OpenWithProgids -->
 	  <RegistryValue Root="HKLM" Key="Software\Classes\.mp4\OpenWithProgids" Name="ButlerDeck.Video" Type="string" Value="" />
@@ -56,13 +56,13 @@
 	  <RegistryValue Root="HKLM" Key="Software\Classes\.mkv\OpenWithProgids" Name="ButlerDeck.Video" Type="string" Value="" />
 
 	  <!-- 実行エイリアス (appExecutionAlias) の代替 -->
-	  <RegistryValue Root="HKLM" Key="Software\Microsoft\Windows\CurrentVersion\App Paths\boo-win.exe" Type="string" Value="[INSTALLFOLDER]boo-win.exe" />
-	  <RegistryValue Root="HKLM" Key="Software\Microsoft\Windows\CurrentVersion\App Paths\boo-win.exe" Name="Path" Type="string" Value="[INSTALLFOLDER]" />
+	  <RegistryValue Root="HKLM" Key="Software\Microsoft\Windows\CurrentVersion\App Paths\ButlerDeck.exe" Type="string" Value="[INSTALLFOLDER]ButlerDeck.exe" />
+	  <RegistryValue Root="HKLM" Key="Software\Microsoft\Windows\CurrentVersion\App Paths\ButlerDeck.exe" Name="Path" Type="string" Value="[INSTALLFOLDER]" />
 	</Component>
 
 	<!-- スタートメニュー -->
 	<Component Id="StartMenuShortcut" Directory="ProgramMenuFolder">
-	  <Shortcut Id="AppShortcut" Name="ButlerDeck" Target="[INSTALLFOLDER]boo-win.exe" WorkingDirectory="INSTALLFOLDER" />
+	  <Shortcut Id="AppShortcut" Name="ButlerDeck" Target="[INSTALLFOLDER]ButlerDeck.exe" WorkingDirectory="INSTALLFOLDER" />
 	  <RegistryValue Root="HKLM" Key="Software\toyota-m2k\ButlerDeck" Name="StartMenuShortcut" Type="integer" Value="1" KeyPath="yes" />
 	</Component>
 

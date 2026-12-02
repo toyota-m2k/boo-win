@@ -12,8 +12,11 @@
     <UseWinUI>true</UseWinUI>
     <WinUISDKReferences>false</WinUISDKReferences>
     <EnableMsixTooling>true</EnableMsixTooling>
+    <AssemblyName>ButlerDeck</AssemblyName>
     <Nullable>enable</Nullable>
-    <Version>0.1.1</Version>
+    <Version>0.1.8.0</Version>
+    <AppxPackageName>ButlerDeck_$(Version)_$(Platform)</AppxPackageName>
+    <AppxPackageName Condition="'$(Configuration)' == 'Debug'">$(AppxPackageName)_Debug</AppxPackageName>
     <!-- 単一インスタンス化のため、独自の Main (Program.cs) を使用する -->
     <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
   </PropertyGroup>

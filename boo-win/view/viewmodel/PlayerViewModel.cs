@@ -8,6 +8,7 @@ using System.Linq;
 using System.Reactive.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Windows.Devices.Bluetooth.Advertisement;
 using Windows.Management;
 using Windows.Media.Playback;
 
@@ -81,7 +82,7 @@ public class PlayerViewModel {
     public ReadOnlyReactiveProperty<bool> IsPlaying { get; }
     public ReadOnlyReactiveProperty<bool> MediaReady { get; }
     public ReadOnlyReactiveProperty<bool> Seekable { get; }
-    public ReactiveProperty<bool> MediaEnded { get; } = new(false);
+    //public ReactiveProperty<bool> MediaEnded { get; } = new(false);
     public ReactiveProperty<bool> MediaError { get; } = new(false);
 
     #endregion
@@ -148,7 +149,7 @@ public class PlayerViewModel {
 
         PlayerPosition.Value = 0;
         PlayerState.Value = MediaPlayerState.NONE;
-        MediaEnded.Value = false;
+        //MediaEnded.Value = false;
         MediaError.Value = false;
         mSourceMediaItem.Value = item?.IsAV == true ? item : null;
         //if (item!=null) {
@@ -275,6 +276,12 @@ public class PlayerViewModel {
             default:
                 return;
             case MediaPlaybackState.None:
+                if (PlayerState.Value != MediaPlayerState.NONE) {
+                    Logger.Debug($"PlayingState: {PlayerState.Value} -> NONE");
+                    _pageService.DispatcherQueue?.TryEnqueue(OnMediaEnded);
+                }
+                PlayerState.Value = MediaPlayerState.NONE;
+                return;
             case MediaPlaybackState.Opening:
                 PlayerState.Value = MediaPlayerState.NONE;
                 return;
@@ -301,13 +308,16 @@ public class PlayerViewModel {
         }
     }
 
-    public void OnMediaEnded(MediaPlayer sender, object args) {
+    private void OnMediaEnded() {
         Logger.Error("On Media Ended");
-        MediaEnded.Value = true;
         StopSuperHighSpeedPlay();
         if (ContinuousPlayback.Value) {
             NextItemCommand.Execute();
         }
+    }
+
+    public void OnMediaEnded(MediaPlayer sender, object args) {
+        OnMediaEnded();
     }
     #endregion
 
@@ -323,6 +333,9 @@ public class PlayerViewModel {
         }
     }
     public void SeekRelative(long delta) {
+        if (delta<0) {
+            StopSuperHighSpeedPlay();
+        }
         RelativePlayerSeekCommand.Execute(delta);
     }
 
