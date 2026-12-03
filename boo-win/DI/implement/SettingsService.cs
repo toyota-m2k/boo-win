@@ -52,8 +52,8 @@ public class SettingsService : ISettingsService {
         set => JsonStore.Set(KEY_MAX_FRAME_RATE, value);
     }
     private readonly string KEY_MAX_BIT_RATE = "MaxBitRate";
-    public int MaxBitRate {
-        get => JsonStore.Get<int>(KEY_MAX_BIT_RATE, 2000_000);
+    public uint MaxBitRate {
+        get => JsonStore.Get<uint>(KEY_MAX_BIT_RATE, 2000_000);
         set => JsonStore.Set(KEY_MAX_BIT_RATE, value);
     }
 

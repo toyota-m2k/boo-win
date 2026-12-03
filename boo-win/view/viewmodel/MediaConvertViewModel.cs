@@ -40,8 +40,8 @@ public class MediaConvertViewModel {
     public ReadOnlyReactiveProperty<string> CRFHint { get; }
     public ReadOnlyReactiveProperty<Brush> CRFHintBrush { get; }
     public ReactiveProperty<int> MaxFrameRate = new(30);
-    public ReactiveProperty<int> MaxBitRate = new(2_000_000);
-    public record BitRateItem(int Value) {
+    public ReactiveProperty<uint> MaxBitRate = new(2_000_000);
+    public record BitRateItem(uint Value) {
         public string Label => $"{Value / 1_000_000.0:0.#} Mbps";
         public override string ToString() => Label;
     }
@@ -49,7 +49,7 @@ public class MediaConvertViewModel {
         new(1_000_000), new(2_000_000), new(4_000_000), new(8_000_000), new(16_000_000)
     ];
 
-    private BitRateItem FindOrAddBitRate(int value) {
+    private BitRateItem FindOrAddBitRate(uint value) {
         var item = BitRateList.FirstOrDefault(it => it.Value == value);
         if (item != null) return item;
         item = new BitRateItem(value);

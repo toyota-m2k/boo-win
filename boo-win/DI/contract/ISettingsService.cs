@@ -14,7 +14,7 @@ public interface ISettingsService {
     // Converter
     int MaxLengthInPixel { get; set; }
     int MaxFrameRate { get; set; }
-    int MaxBitRate { get; set; }
+    uint MaxBitRate { get; set; }
     int CRF { get; set; }
     VideoCodecOption OutputVideoCodec { get; set; }
 

@@ -30,7 +30,7 @@ public class EditConvertSettings {
     [JsonPropertyName("maxFrameRate")]
     public int MaxFrameRate { get; set; }
     [JsonPropertyName("maxBitRate")]
-    public int MaxBitRate { get; set; }
+    public uint MaxBitRate { get; set; }
     [JsonPropertyName("autoBitRate")]
     public bool AutoBitRate { get; set; }
     [JsonPropertyName("autoQuality")]
