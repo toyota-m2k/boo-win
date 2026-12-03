@@ -12,7 +12,7 @@
   <Identity
     Name="toyota-m2k.ButlerDeck"
     Publisher="CN=io.github.toyota-m2k"
-    Version="0.1.8.0" />
+    Version="0.1.9.0" />
 
   <mp:PhoneIdentity PhoneProductId="f345f5d7-d6a2-449e-8d2d-ae4f29b6d9fb" PhonePublisherId="00000000-0000-0000-0000-000000000000"/>
 
