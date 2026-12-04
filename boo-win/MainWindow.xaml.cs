@@ -41,8 +41,12 @@ public sealed partial class MainWindow : Window {
 
     private bool _closeConfirmed = false;
     private async void ConfirmClose() {
-        var r = await App.GetService<IDialogService>()
-            .ShowYesNo("Confirm Exit", "Are you sure you want to exit?", yesAsDefault: true);
+        var dialogService = App.GetService<IDialogService>();
+        if (dialogService.IsBusy) {
+            // 既にダイアログ表示中なら、閉じるのをキャンセルする
+            return;
+        }
+        var r = await dialogService.ShowYesNo("Confirm Exit", "Are you sure you want to exit?", yesAsDefault: true);
         if (r == true) {
             _closeConfirmed = true;
             Close();

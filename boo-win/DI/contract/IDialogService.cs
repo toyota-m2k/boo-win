@@ -1,4 +1,5 @@
-﻿using Microsoft.UI.Xaml.Controls;
+﻿using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
 using System;
 using System.Threading.Tasks;
 using Windows.Foundation;
@@ -31,6 +32,8 @@ public interface IDialogBuilder {
 }
 
 public interface IDialogService {
+    XamlRoot XamlRoot { get; }
+    bool IsBusy { get; }    // ダイアログ表示中かどうか
     IDialogBuilder Builder(ContentDialog? dlg=null);
 
     // MessageBox

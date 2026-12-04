@@ -57,8 +57,12 @@ public sealed partial class EditorWindow : Window {
 
     private bool _closeConfirmed = false;
     private async void ConfirmClose() {
-        var r = await GetService<IDialogService>()
-            .Builder()
+        var dialogService = App.GetService<IDialogService>();
+        if (dialogService.IsBusy) {
+            // 既にダイアログ表示中なら、閉じるのをキャンセルする
+            return;
+        }
+        var r = await dialogService.Builder()
             .Title("Close Editor")
             .Content(new TextBlock {
                 Text = "Do you want to keep the editing state to continue later?",

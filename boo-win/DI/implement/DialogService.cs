@@ -18,13 +18,15 @@ class DialogBuilder : IDialogBuilder {
     //DialogType _dialogType = DialogType.Custom;
 
     ContentDialog Dialog;
+    DialogService Owner;
     //public DialogBuilder(XamlRoot xamlRoot) {
     //    Dialog =  new ContentDialog();
     //    Dialog.XamlRoot = xamlRoot;
     //}
-    public DialogBuilder(XamlRoot xamlRoot, ContentDialog dlg) {
+    public DialogBuilder(DialogService owner, ContentDialog dlg) {
+        Owner = owner;
         Dialog = dlg;
-        Dialog.XamlRoot = xamlRoot;
+        Dialog.XamlRoot = owner.XamlRoot;
     }
 
     public IDialogBuilder Title(string title) {
@@ -84,7 +86,12 @@ class DialogBuilder : IDialogBuilder {
 
 
     public async Task<ContentDialogResult> ShowAsync() {
-        return await Dialog.ShowAsync();
+        Owner.ActiveDialog = Dialog;
+        try {
+            return await Dialog.ShowAsync();
+        } finally {
+            Dialog = null;
+        }
     }
 
     public async Task ShowConfirm() {
@@ -110,9 +117,11 @@ class DialogBuilder : IDialogBuilder {
 public class DialogService : IDialogService {
     private IPageService _pageService;
     private IMainThreadService _mainThreadService;
-    private XamlRoot _xamlRoot => _pageService.XamlRoot;
+    public XamlRoot XamlRoot => _pageService.XamlRoot;
 
     public IPageService PageService => _pageService;
+    public ContentDialog? ActiveDialog = null;
+    public bool IsBusy => ActiveDialog != null;
 
     public DialogService(IPageService pageService, IMainThreadService mainThreadService) {
         _pageService = pageService;
@@ -121,7 +130,7 @@ public class DialogService : IDialogService {
 
     public IDialogBuilder Builder(ContentDialog? dlg=null) {
         dlg = dlg ?? new ContentDialog();
-        return new DialogBuilder(_xamlRoot, dlg);
+        return new DialogBuilder(this, dlg);
     }
 
     public async Task ShowMessage(string title, string message) {
