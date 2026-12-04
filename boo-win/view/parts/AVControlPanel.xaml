@@ -188,6 +188,20 @@
                     </Button>
                     <AppBarSeparator Padding="2,0"/>
                 </StackPanel>
+                <Button Style="{StaticResource PanelIconButtonStyle}"
+                        Command="{x:Bind ViewModel.RotateLeftCommand, Mode=OneWay}"
+                        ToolTipService.ToolTip="Rotate Left" AutomationProperties.Name="Rotate Left">
+                    <FontIcon Glyph="&#xE7AD;" FontSize="16" RenderTransformOrigin="0.5,0.5">
+                        <FontIcon.RenderTransform>
+                            <ScaleTransform ScaleX="-1"/>
+                        </FontIcon.RenderTransform>
+                    </FontIcon>
+                </Button>
+                <Button Style="{StaticResource PanelIconButtonStyle}"
+                        Command="{x:Bind ViewModel.RotateRightCommand, Mode=OneWay}"
+                        ToolTipService.ToolTip="Rotate Right" AutomationProperties.Name="Rotate Right">
+                    <FontIcon Glyph="&#xE7AD;" FontSize="16"/>
+                </Button>
                 <ToggleButton 
                     Style="{StaticResource PanelIconToggleButtonStyle}"
                     Visibility="{x:Bind ViewModel.ForEditor, Mode=OneWay, Converter={StaticResource NegBoolVisibilityConverter}}"

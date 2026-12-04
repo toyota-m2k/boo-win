@@ -40,6 +40,20 @@ public sealed partial class PlayerView : UserControl {
         InitializeComponent();
     }
 
+    private void OnPlayerContainerSizeChanged(object sender, SizeChangedEventArgs e) {
+        UpdatePlayerSize(ViewModel?.PlayerAngle.Value ?? PlayerViewModel.Angle.Normal);
+    }
+
+    private void UpdatePlayerSize(PlayerViewModel.Angle angle) {
+        var width = PlayerContainer.ActualWidth;
+        var height = PlayerContainer.ActualHeight;
+        if (angle == PlayerViewModel.Angle.Rotate90 || angle == PlayerViewModel.Angle.Rotate270) {
+            (width, height) = (height, width);
+        }
+        mPlayerElement.Width = width;
+        mPlayerElement.Height = height;
+    }
+
     private MediaPlayer? mInternalPlayer = null;
     private MediaPlaybackSession? mSession = null;
     private DisposableCollection mBinding = new DisposableCollection();
@@ -113,6 +127,12 @@ public sealed partial class PlayerView : UserControl {
                 player.MediaEnded -= vm.OnMediaEnded;
             }),
 
+            vm.PlayerAngle
+                .ObserveOn(vm.UIContext)
+                .Subscribe(angle => {
+                    mPlayerRotation.Angle = (double)angle;
+                    UpdatePlayerSize(angle);
+                }),
             vm.SourceMediaItem.Subscribe(item => {
                 var url = item!=null ? vm.GetItemUrl(item) : null;
                 if (url != null) {

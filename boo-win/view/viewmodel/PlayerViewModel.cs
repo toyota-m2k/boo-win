@@ -93,12 +93,23 @@ public class PlayerViewModel {
 
     public ReactiveProperty<bool> ContinuousPlayback { get; } = new(true);      // 連続再生 (<-- PlayerPageViewModel.SlideShow)
 
+    public enum Angle {
+        Normal = 0,
+        Rotate90 = 90,
+        Rotate180 = 180,
+        Rotate270 = 270
+    }
+    public ReactiveProperty<Angle> PlayerAngle { get; } = new(Angle.Normal);
+
+
     #endregion
 
     #region Commands
 
     public ReactiveCommand PlayCommand { get; } = new();
     public ReactiveCommand PauseCommand { get; } = new();
+    public ReactiveCommand RotateLeftCommand { get; } = new();
+    public ReactiveCommand RotateRightCommand { get; } = new();
     public ReactiveCommand NextItemCommand { get; } = new();
     public ReactiveCommand PrevItemCommand { get; } = new();
     public ReactiveCommand<long> PlayerSeekToCommand { get; } = new();
@@ -188,6 +199,12 @@ public class PlayerViewModel {
 
         ChapterModel = new ChapterListViewModel(dialogService);
         ControlPanelPinned.Value = ForEditor;    // エディタでは常にピン止め表示
+        RotateLeftCommand.Subscribe(() => {
+            PlayerAngle.Value = (Angle)(((int)PlayerAngle.Value + 270) % 360);
+        });
+        RotateRightCommand.Subscribe(() => {
+            PlayerAngle.Value = (Angle)(((int)PlayerAngle.Value + 90) % 360);
+        });
         IsPlaying = PlayerState.Select(s => s == MediaPlayerState.PLAYING).ToReadOnlyReactiveProperty();
         MediaReady = PlayerState.Select(s => s != MediaPlayerState.NONE).ToReadOnlyReactiveProperty();
         Seekable = PlayerState.CombineLatest(NaturalDuration, (state, duration) => (state != MediaPlayerState.NONE && duration > 0)).ToReadOnlyReactiveProperty();
