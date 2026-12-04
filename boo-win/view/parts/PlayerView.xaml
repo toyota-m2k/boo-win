@@ -16,7 +16,6 @@
         Tapped="OnPlayerTapped"
         PointerMoved="OnPointerMoved"
         SizeChanged="OnPlayerContainerSizeChanged"
-        Background="Red"
         >
         <MediaPlayerElement 
             x:Name="mPlayerElement" 
