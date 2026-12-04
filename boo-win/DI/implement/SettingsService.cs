@@ -6,7 +6,7 @@ using System.Collections.Generic;
 
 namespace BooWin.DI.implement;
 
-public class SettingsService : ISettingsService {
+public class SettingsService : ISettingsService, IGGConfigSource {
     private readonly IAppConfigService AppConfigService;
     private readonly JSONSettngStore JsonStore;
     private PeerHostStatusList HostList { get; set; }
@@ -15,7 +15,7 @@ public class SettingsService : ISettingsService {
         AppConfigService = appConfigService;
         JsonStore = new JSONSettngStore(AppConfigService.SettingsPath);
         HostList = PeerHostStatusList.LoadFrom(store: JsonStore);
-        GGConfig.FFMpegPathResolver = () => FFMpegPath;
+        GGConfig.Source = this;
     }
 
     #region FFMpeg

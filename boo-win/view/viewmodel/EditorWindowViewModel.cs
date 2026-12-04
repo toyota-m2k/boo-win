@@ -61,10 +61,10 @@ public class EditorWindowViewModel : IItemService {
         _sessionStore = sessionStore;
         PlayerModel = new PlayerViewModel(this, dialogService, pageService, settingsService, forEditor: true);
         PlayerModel.AutoPlay.Value = false;
-        ConvertModel = new MediaConvertViewModel(settingsService, dialogService);
+        ConvertModel = new MediaConvertViewModel(settingsService, dialogService, pageService, TargetItem);
         ConvertModel.SaveAsCommand.Subscribe(SaveAsAsync);
         ConvertModel.SetupFFMpegPathCommand.Subscribe(SetupFFMpegPath);
-        ConvertModel.AnalizeCommand.Subscribe(AnalyzeMedia);
+        ConvertModel.AnalyzeCommand.Subscribe(AnalyzeMedia);
         WindowTitle = TargetItem.Select(item => {
             var name = item?.Name;
             return string.IsNullOrEmpty(name) ? "Boo Editor" : name;
@@ -207,12 +207,16 @@ public class EditorWindowViewModel : IItemService {
     }
 
     private async void AnalyzeMedia() {
-        if (TargetItem.Value is IEditorItem item) {
-            var processor = new MediaProcessor(ConvertModel.UseFFMpeg.Value);
-            var analysis = await processor.AnalyzeAsync(item.FilePath);
-            if (analysis != null) {
-                await MediaInfoDialog.ShowAsync(_dialogService, "Media Analysis", analysis);
-            }
+        if (ConvertModel.Analysis.Value!=null) {
+            await MediaInfoDialog.ShowAsync(_dialogService, "Media Analysis", ConvertModel.Analysis.Value);
         }
+
+        //if (TargetItem.Value is IEditorItem item) {
+        //    var processor = new MediaProcessor(ConvertModel.UseFFMpeg.Value);
+        //    var analysis = await processor.AnalyzeAsync(item.FilePath);
+        //    if (analysis != null) {
+        //        await MediaInfoDialog.ShowAsync(_dialogService, "Media Analysis", analysis);
+        //    }
+        //}
     }
 }

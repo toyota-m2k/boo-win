@@ -190,7 +190,7 @@
                                 Grid.Column="0"
                                 Grid.Row="0"
                                 Header="CRF"
-                                Minimum="0"
+                                Minimum="{x:Bind ViewModel.ConvertModel.MinCRF.Value, Mode=OneWay}"
                                 Maximum="35"
                                 StepFrequency="1"
                                 SmallChange="1"
@@ -241,7 +241,7 @@
                 Width="40"
                 Padding="0"
                 ToolTipService.ToolTip="Media information"
-                Command="{x:Bind ViewModel.ConvertModel.AnalizeCommand, Mode=OneWay}">
+                Command="{x:Bind ViewModel.ConvertModel.AnalyzeCommand, Mode=OneWay}">
                 <FontIcon Glyph="&#xE946;" FontSize="16"/>
             </Button>
             <Button
