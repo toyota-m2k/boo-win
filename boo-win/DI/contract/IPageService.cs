@@ -23,4 +23,5 @@ public interface IPageService {
     void GoToPlayerPage();
     DispatcherQueue? DispatcherQueue { get; }
     SynchronizationContext UIContext { get; }
+    IReactiveProperty<bool> IsReady { get; }
 }

@@ -1,4 +1,5 @@
 ﻿using BooWin.DI.contract;
+using Microsoft.Extensions.Logging;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -14,6 +15,7 @@ namespace BooWin.DI.implement;
 public class PageService : IPageService {
     private Page? _currentPage = null;
     private Frame? _rootFrame = null;
+    public IReactiveProperty<bool> IsReady { get; } = new ReactiveProperty<bool>(false);
     private ReactivePropertySlim<Type?> _currentPageType = new(null);
     private Type _homePageType = typeof(view.page.EntryPage);
     public ReadOnlyReactivePropertySlim<bool> CanGoBack { get; }
@@ -60,6 +62,7 @@ public class PageService : IPageService {
         rootFrame.Navigated += OnNavigated;
         window.Closed += OnWindowClosed;
         NavigateTo(_homePageType, parameter);
+        IsReady.Value = true;
     }
 
     private void OnWindowClosed(object sender, WindowEventArgs args) {
@@ -72,6 +75,7 @@ public class PageService : IPageService {
     }
 
     private void Reset() {
+        IsReady.Value = false;
         if (Window != null) {
             Window.Closed -= OnWindowClosed;
         }

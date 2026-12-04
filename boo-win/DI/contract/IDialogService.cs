@@ -40,4 +40,6 @@ public interface IDialogService {
 
     Task<string?> ShowInputText(string title, string message="", string initialText = "", string placeholder = "", bool acceptEmptyString=false);
     Task<string?> ShowInputPassword(string title, string message = "", string initialText = "", string placeholder = "", bool acceptEmptyString = false);
+
+    IPageService PageService { get; }
 }

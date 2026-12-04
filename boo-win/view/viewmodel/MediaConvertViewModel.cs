@@ -84,13 +84,6 @@ public class MediaConvertViewModel {
     public MediaConvertViewModel(ISettingsService settingsService, IDialogService dialogService, IPageService pageService, IReactiveProperty<IEditorItem?> editorItemRef) {
         //_settingsService = settingsService;
         //_dialogService = dialogService;
-        Task.Run(async () => {
-            var best = GGEncoder.BestEncoder;
-            pageService.DispatcherQueue?.TryEnqueue(() => {
-                BestEncoder.Value = best;
-            });
-        });
-
         UseFFMpeg.Value = settingsService.UseFFMpeg;
         //MaxLengthInPixel.Value = settingsService.MaxLengthInPixel;
         Resolution.Value = LengthToResolution(settingsService.MaxLengthInPixel);
@@ -165,6 +158,15 @@ public class MediaConvertViewModel {
             }
             return System.Reactive.Unit.Default;
         }).Subscribe();
+
+        Task.Run(async () => {
+            await pageService.IsReady.FirstAsync(it => it == true);
+            var best = GGEncoder.BestEncoder;
+            pageService.DispatcherQueue?.TryEnqueue(() => {
+                BestEncoder.Value = best;
+            });
+        });
+
     }
 
     /// <summary>

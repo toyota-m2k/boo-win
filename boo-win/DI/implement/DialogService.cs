@@ -112,6 +112,8 @@ public class DialogService : IDialogService {
     private IMainThreadService _mainThreadService;
     private XamlRoot _xamlRoot => _pageService.XamlRoot;
 
+    public IPageService PageService => _pageService;
+
     public DialogService(IPageService pageService, IMainThreadService mainThreadService) {
         _pageService = pageService;
         _mainThreadService = mainThreadService;

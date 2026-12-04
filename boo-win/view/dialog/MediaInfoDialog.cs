@@ -196,14 +196,20 @@ public sealed partial class MediaInfoDialog : ContentDialog {
     }
 
     public static async Task ShowAsync(IDialogService dialogService, string title, IConvertResult result, string? message = null) {
-        await dialogService
+        var r = await dialogService
             .Builder(new MediaInfoDialog(result, message))
             .Title(title)
-            .CloseButton("Close", isDefault:true, onClick:null)
+            .CloseButton("Ok", isDefault:true, onClick:null)
             .PrimaryButton("Play", isDefault:false, onClick: (_,e) => {
                 e.Cancel = true;
                 FileUtil.OpenWithAssociatedApp(result.After.FilePath);
             })
+            .SecondaryButton("Exit Editor", isDefault:false, onClick:null)
             .ShowAsync();
+        if (r == ContentDialogResult.Secondary) {
+            dialogService.PageService.DispatcherQueue?.TryEnqueue(() => {
+                dialogService.PageService.Window?.Close();
+            });
+        }
     }
 }
