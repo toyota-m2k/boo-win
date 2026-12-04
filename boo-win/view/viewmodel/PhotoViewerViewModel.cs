@@ -20,6 +20,16 @@ public class PhotoViewerViewModel {
     public ReactiveProperty<bool> SlideShow { get; } = new(true);
     public ReactiveCommand NextItemCommand { get; } = new();
     public ReactiveCommand PrevItemCommand { get; } = new();
+    public ReactiveCommand RotateLeftCommand { get; } = new();
+    public ReactiveCommand RotateRightCommand { get; } = new();
+
+    public enum Angle {
+        Normal = 0,
+        Rotate90 = 90,
+        Rotate180 = 180,
+        Rotate270 = 270
+    }
+    public ReactiveProperty<Angle> PhotoAngle { get; } = new(Angle.Normal);
 
     public TimeSpan SlideShowInterval { get; set; } = TimeSpan.FromSeconds(3);
 
@@ -47,6 +57,12 @@ public class PhotoViewerViewModel {
     public PhotoViewerViewModel(IClientService clientService, ISettingsService settingsService) {
         _clientService = clientService;
         _settingsService = settingsService;
+        RotateLeftCommand.Subscribe(() => {
+            PhotoAngle.Value = (Angle)(((int)PhotoAngle.Value + 270) % 360);
+        });
+        RotateRightCommand.Subscribe(() => {
+            PhotoAngle.Value = (Angle)(((int)PhotoAngle.Value + 90) % 360);
+        });
         mTimer = new DispatcherTimer { Interval = SlideShowInterval };
         mTimer.Tick += (s, e) => {
             mTimer.Stop();

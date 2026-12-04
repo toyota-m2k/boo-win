@@ -17,19 +17,19 @@
         PointerMoved="OnPointerMoved"
         SizeChanged="OnPlayerContainerSizeChanged"
         >
-        <MediaPlayerElement 
-            x:Name="mPlayerElement" 
-            Stretch="Uniform"
-            AreTransportControlsEnabled="False"
-            IsTabStop="False"
-            IsTapEnabled="False"
-            RenderTransformOrigin="0.5,0.5"
-            HorizontalAlignment="Center"
-            VerticalAlignment="Center">
-            <MediaPlayerElement.RenderTransform>
-                <RotateTransform x:Name="mPlayerRotation" Angle="0"/>
-            </MediaPlayerElement.RenderTransform>
-        </MediaPlayerElement>
+        <Canvas>
+            <MediaPlayerElement
+                x:Name="mPlayerElement"
+                Stretch="Uniform"
+                AreTransportControlsEnabled="False"
+                IsTabStop="False"
+                IsTapEnabled="False"
+                RenderTransformOrigin="0.5,0.5">
+                <MediaPlayerElement.RenderTransform>
+                    <RotateTransform x:Name="mPlayerRotation" Angle="0"/>
+                </MediaPlayerElement.RenderTransform>
+            </MediaPlayerElement>
+        </Canvas>
         <local:AVControlPanel
             PointerEntered="OnControlPanelMouseEnter"
             PointerExited="OnControlPanelMouseLeave"

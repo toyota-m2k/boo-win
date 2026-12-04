@@ -52,6 +52,8 @@ public sealed partial class PlayerView : UserControl {
         }
         mPlayerElement.Width = width;
         mPlayerElement.Height = height;
+        Canvas.SetLeft(mPlayerElement, (PlayerContainer.ActualWidth - width) / 2);
+        Canvas.SetTop(mPlayerElement, (PlayerContainer.ActualHeight - height) / 2);
     }
 
     private MediaPlayer? mInternalPlayer = null;

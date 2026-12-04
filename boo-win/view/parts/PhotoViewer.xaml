@@ -6,6 +6,8 @@
     xmlns:local="using:BooWin.view.parts"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    Loaded="OnLoaded"
+    Unloaded="OnUnloaded"
     mc:Ignorable="d">
     <UserControl.Resources>
         <ResourceDictionary>
@@ -35,13 +37,25 @@
         </ResourceDictionary>
     </UserControl.Resources>
     <Grid
+        x:Name="PhotoContainer"
         PointerMoved="OnPointerMoved"
+        SizeChanged="OnPhotoContainerSizeChanged"
         >
         <!-- Photo Viewer -->
-        <Image Source="{x:Bind ViewModel.GetItemUrl(ViewModel.SourceMediaItem.Value), Mode=OneWay}"/>
-        
+        <Canvas>
+            <Image x:Name="PhotoElement"
+                   Source="{x:Bind ViewModel.GetItemUrl(ViewModel.SourceMediaItem.Value), Mode=OneWay}"
+                   Stretch="Uniform"
+                   RenderTransformOrigin="0.5,0.5">
+                <Image.RenderTransform>
+                    <RotateTransform x:Name="PhotoRotation" Angle="0"/>
+                </Image.RenderTransform>
+            </Image>
+        </Canvas>
+
         <!-- Control Panel -->
         <Grid
+            x:Name="PhotoControlPanel"
             VerticalAlignment="Bottom"
             PointerEntered="OnControlPanelMouseEnter"
             PointerExited="OnControlPanelMouseLeave"
@@ -83,6 +97,22 @@
                 Orientation="Horizontal"
                 Grid.Column="1"
                 >
+                <Button x:Name="RotateLeftButton"
+                        Style="{StaticResource PanelIconButtonStyle}"
+                        Command="{x:Bind ViewModel.RotateLeftCommand, Mode=OneWay}"
+                        ToolTipService.ToolTip="Rotate Left" AutomationProperties.Name="Rotate Left">
+                    <FontIcon Glyph="&#xE7AD;" FontSize="16" RenderTransformOrigin="0.5,0.5">
+                        <FontIcon.RenderTransform>
+                            <ScaleTransform ScaleX="-1"/>
+                        </FontIcon.RenderTransform>
+                    </FontIcon>
+                </Button>
+                <Button x:Name="RotateRightButton"
+                        Style="{StaticResource PanelIconButtonStyle}"
+                        Command="{x:Bind ViewModel.RotateRightCommand, Mode=OneWay}"
+                        ToolTipService.ToolTip="Rotate Right" AutomationProperties.Name="Rotate Right">
+                    <FontIcon Glyph="&#xE7AD;" FontSize="16"/>
+                </Button>
                 <ToggleButton 
                     Style="{StaticResource PanelIconToggleButtonStyle}"
                     IsChecked="{x:Bind ViewModel.ControlPanelPinned.Value, Mode=TwoWay}"

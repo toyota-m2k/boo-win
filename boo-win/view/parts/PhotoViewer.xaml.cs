@@ -32,14 +32,55 @@ public sealed partial class PhotoViewer : UserControl {
         set => SetValue(ViewModelProperty, value);
     }
     private static void OnViewModelChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) {
-        //if (d is PhotoViewer view) {
-        //}
+        if (d is PhotoViewer view) {
+            view.BindRotation();
+        }
     }
     #endregion
 
 
     public PhotoViewer() {
         InitializeComponent();
+    }
+
+    private IDisposable? mRotationBinding;
+
+    private void OnLoaded(object sender, RoutedEventArgs e) {
+        BindRotation();
+    }
+
+    private void OnUnloaded(object sender, RoutedEventArgs e) {
+        mRotationBinding?.Dispose();
+        mRotationBinding = null;
+    }
+
+    private void BindRotation() {
+        mRotationBinding?.Dispose();
+        mRotationBinding = null;
+        if (!IsLoaded) return;
+
+        UpdatePhotoLayout();
+        if (ViewModel is PhotoViewerViewModel vm) {
+            mRotationBinding = vm.PhotoAngle.Subscribe(_ => UpdatePhotoLayout());
+        }
+    }
+
+    private void OnPhotoContainerSizeChanged(object sender, SizeChangedEventArgs e) {
+        UpdatePhotoLayout();
+    }
+
+    private void UpdatePhotoLayout() {
+        var angle = ViewModel?.PhotoAngle.Value ?? PhotoViewerViewModel.Angle.Normal;
+        PhotoRotation.Angle = (double)angle;
+        var width = PhotoContainer.ActualWidth;
+        var height = PhotoContainer.ActualHeight;
+        if (angle == PhotoViewerViewModel.Angle.Rotate90 || angle == PhotoViewerViewModel.Angle.Rotate270) {
+            (width, height) = (height, width);
+        }
+        PhotoElement.Width = width;
+        PhotoElement.Height = height;
+        Canvas.SetLeft(PhotoElement, (PhotoContainer.ActualWidth - width) / 2);
+        Canvas.SetTop(PhotoElement, (PhotoContainer.ActualHeight - height) / 2);
     }
 
     #region Show/Hide Control Panel
