@@ -90,7 +90,7 @@ class DialogBuilder : IDialogBuilder {
         try {
             return await Dialog.ShowAsync();
         } finally {
-            Dialog = null;
+            Owner.ActiveDialog = null;
         }
     }
 
