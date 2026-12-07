@@ -176,7 +176,8 @@ public class EditorWindowViewModel : IItemService {
                 MaxLengthInPixel = ConvertModel.MaxLengthInPixel,
                 MaxBitRate = ConvertModel.MaxBitRateDirective,
                 CRF = ConvertModel.CRF.Value,
-                PreferCodec = ConvertModel.CodecOption.Value
+                PreferCodec = ConvertModel.CodecOption.Value,
+                Rotation = Rotation.Of(PlayerModel.PlayerAngle.Value)
             };
 
             var r = await ConvertProgressDialog.ShowAsync(_dialogService, "Saving Video", async (ct, progress) => {

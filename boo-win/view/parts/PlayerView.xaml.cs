@@ -1,4 +1,5 @@
 using BooWin.view.viewmodel;
+using io.github.toyota32k.BooLib.Media;
 using io.github.toyota32k.BooLib.Utils;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -41,13 +42,13 @@ public sealed partial class PlayerView : UserControl {
     }
 
     private void OnPlayerContainerSizeChanged(object sender, SizeChangedEventArgs e) {
-        UpdatePlayerSize(ViewModel?.PlayerAngle.Value ?? PlayerViewModel.Angle.Normal);
+        UpdatePlayerSize(ViewModel?.PlayerAngle.Value ?? RotationAngle.None);
     }
 
-    private void UpdatePlayerSize(PlayerViewModel.Angle angle) {
+    private void UpdatePlayerSize(RotationAngle angle) {
         var width = PlayerContainer.ActualWidth;
         var height = PlayerContainer.ActualHeight;
-        if (angle == PlayerViewModel.Angle.Rotate90 || angle == PlayerViewModel.Angle.Rotate270) {
+        if (angle == RotationAngle.Rotate90 || angle == RotationAngle.Rotate270) {
             (width, height) = (height, width);
         }
         mPlayerElement.Width = width;

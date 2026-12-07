@@ -1,5 +1,6 @@
 ﻿using BooWin.DI.contract;
 using BooWin.model;
+using io.github.toyota32k.BooLib.Media;
 using io.github.toyota32k.BooLib.Utils;
 using Microsoft.UI.Xaml;
 using Reactive.Bindings;
@@ -93,13 +94,7 @@ public class PlayerViewModel {
 
     public ReactiveProperty<bool> ContinuousPlayback { get; } = new(true);      // 連続再生 (<-- PlayerPageViewModel.SlideShow)
 
-    public enum Angle {
-        Normal = 0,
-        Rotate90 = 90,
-        Rotate180 = 180,
-        Rotate270 = 270
-    }
-    public ReactiveProperty<Angle> PlayerAngle { get; } = new(Angle.Normal);
+    public ReactiveProperty<RotationAngle> PlayerAngle { get; } = new(RotationAngle.None);
 
 
     #endregion
@@ -200,10 +195,10 @@ public class PlayerViewModel {
         ChapterModel = new ChapterListViewModel(dialogService);
         ControlPanelPinned.Value = ForEditor;    // エディタでは常にピン止め表示
         RotateLeftCommand.Subscribe(() => {
-            PlayerAngle.Value = (Angle)(((int)PlayerAngle.Value + 270) % 360);
+            PlayerAngle.Value = (RotationAngle)(((int)PlayerAngle.Value + 270) % 360);
         });
         RotateRightCommand.Subscribe(() => {
-            PlayerAngle.Value = (Angle)(((int)PlayerAngle.Value + 90) % 360);
+            PlayerAngle.Value = (RotationAngle)(((int)PlayerAngle.Value + 90) % 360);
         });
         IsPlaying = PlayerState.Select(s => s == MediaPlayerState.PLAYING).ToReadOnlyReactiveProperty();
         MediaReady = PlayerState.Select(s => s != MediaPlayerState.NONE).ToReadOnlyReactiveProperty();
