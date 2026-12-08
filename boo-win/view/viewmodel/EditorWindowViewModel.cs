@@ -43,8 +43,9 @@ public class EditorWindowViewModel : IItemService {
     public MediaConvertViewModel ConvertModel { get; private set; }
     public List<Chapter> OrgChapters { get; private set; } = new();
     public string? OutputFilePath { get; private set; }
+    public ReactiveCommand DiscardSessionAndExitEditorCommand { get; } = new();
     public ReactiveCommand HelpCommand { get; } = new ReactiveCommand();
-    public EditorKeyCommand KeyCommand { get; }
+    public EditorKeyCommand KeyCommandManager { get; }
 
 
     public string? SourceFilePath => (TargetItem.Value as IEditorItem)?.FilePath;
@@ -70,7 +71,7 @@ public class EditorWindowViewModel : IItemService {
             return string.IsNullOrEmpty(name) ? "Boo Editor" : name;
         }).ToReadOnlyReactivePropertySlim<string>();
         HelpCommand.Subscribe(KeyCommandHelp);
-        KeyCommand = new EditorKeyCommand(this);
+        KeyCommandManager = new EditorKeyCommand(this);
     }
 
     public void SetTargetItem(IEditorItem item, List<Chapter>? initialChapters, EditSession? session = null, string? host = null) {
@@ -191,7 +192,9 @@ public class EditorWindowViewModel : IItemService {
 
             if (r?.Result == true) {
                 Logger.Info(r.ToString()!);
-                await MediaInfoDialog.ShowAsync(_dialogService, "Saved", r, $"Video saved to:\n{outputFilePath}");
+                if (await MediaInfoDialog.ShowConvertResultAsync(_dialogService, "Saved", r, $"Video saved to:\n{outputFilePath}")) {
+                    DiscardSessionAndExitEditorCommand.Execute();
+                }
             }
         }
     }
@@ -204,12 +207,12 @@ public class EditorWindowViewModel : IItemService {
     }
 
     private async void KeyCommandHelp() {
-        await _dialogService.ShowMessage("Key Map", KeyCommand.Help());
+        await _dialogService.ShowMessage("Key Map", KeyCommandManager.Help());
     }
 
     private async void AnalyzeMedia() {
         if (ConvertModel.Analysis.Value!=null) {
-            await MediaInfoDialog.ShowAsync(_dialogService, "Media Analysis", ConvertModel.Analysis.Value);
+            await MediaInfoDialog.ShowAnalysisAsync(_dialogService, "Media Analysis", ConvertModel.Analysis.Value);
         }
 
         //if (TargetItem.Value is IEditorItem item) {

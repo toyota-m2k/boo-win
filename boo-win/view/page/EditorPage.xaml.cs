@@ -38,12 +38,12 @@ public sealed partial class EditorPage : Page {
         base.OnNavigatedTo(e);
         if (e.Parameter is EditorWindow window) {
             OwnerWindow = window;
-            ViewModel?.KeyCommand.Attach(FocusCatcher);
+            ViewModel?.KeyCommandManager.Attach(FocusCatcher);
         }
     }
 
     protected override void OnNavigatedFrom(NavigationEventArgs e) {
         base.OnNavigatedFrom(e);
-        ViewModel?.KeyCommand.Disable();
+        ViewModel?.KeyCommandManager.Disable();
     }
 }

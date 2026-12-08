@@ -38,6 +38,7 @@ public sealed partial class EditorWindow : Window {
             this.Title = title;
         });
         ViewModel.SetTargetItem(item, chapters, session, host);
+        ViewModel.DiscardSessionAndExitEditorCommand.Subscribe(DiscardSessionAndExitEditor);
     }
 
 
@@ -56,27 +57,35 @@ public sealed partial class EditorWindow : Window {
     }
 
     private bool _closeConfirmed = false;
-    private async void ConfirmClose() {
-        var dialogService = App.GetService<IDialogService>();
-        if (dialogService.IsBusy) {
-            // 既にダイアログ表示中なら、閉じるのをキャンセルする
-            return;
-        }
-        var r = await dialogService.Builder()
-            .Title("Close Editor")
-            .Content(new TextBlock {
-                Text = "Do you want to keep the editing state to continue later?",
-                TextWrapping = TextWrapping.Wrap
-            })
-            .PrimaryButton("Keep for Later", true, null)
-            .SecondaryButton("Discard", false, null)
-            .CloseButton("Cancel", false, null)
-            .ShowAsync();
-        if (r == ContentDialogResult.None) {
-            return;
-        }
-        ViewModel.CloseSession(keep: r == ContentDialogResult.Primary);
+
+    private void DiscardSessionAndExitEditor() {
+        ViewModel.CloseSession(keep: false);
         _closeConfirmed = true;
+        ConfirmClose();
+    }
+    private async void ConfirmClose() {
+        if (!_closeConfirmed) {
+            var dialogService = GetService<IDialogService>();
+            if (dialogService.IsBusy) {
+                // 既にダイアログ表示中なら、閉じるのをキャンセルする
+                return;
+            }
+            var r = await dialogService.Builder()
+                .Title("Close Editor")
+                .Content(new TextBlock {
+                    Text = "Do you want to keep the editing state to continue later?",
+                    TextWrapping = TextWrapping.Wrap
+                })
+                .PrimaryButton("Keep for Later", true, null)
+                .SecondaryButton("Discard", false, null)
+                .CloseButton("Cancel", false, null)
+                .ShowAsync();
+            if (r == ContentDialogResult.None) {
+                return;
+            }
+            ViewModel.CloseSession(keep: r == ContentDialogResult.Primary);
+            _closeConfirmed = true;
+        }
         // ウィンドウ破棄前にビジュアルツリーを外し、Win2D(CanvasControl) 等の Unloaded を
         // ウィンドウが有効なうちに走らせる（最後のウィンドウ終了時のネイティブ例外対策）
         _rootFrame.Content = null;

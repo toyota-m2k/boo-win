@@ -188,14 +188,17 @@ public sealed partial class MediaInfoDialog : ContentDialog {
         return d.TotalHours >= 1 ? d.ToString(@"h\:mm\:ss\.fff") : d.ToString(@"m\:ss\.fff");
     }
 
-    public static async Task ShowAsync(IDialogService dialogService, string title, IAnalysis analysis) {
+    public static async Task ShowAnalysisAsync(IDialogService dialogService, string title, IAnalysis analysis) {
         await dialogService
             .Builder(new MediaInfoDialog(analysis))
             .Title(title)
             .ShowConfirm();
     }
 
-    public static async Task ShowAsync(IDialogService dialogService, string title, IConvertResult result, string? message = null) {
+    /**
+     * @return  true: 編集終了 / false: 編集継続
+     */
+    public static async Task<bool> ShowConvertResultAsync(IDialogService dialogService, string title, IConvertResult result, string? message = null) {
         var r = await dialogService
             .Builder(new MediaInfoDialog(result, message))
             .Title(title)
@@ -204,12 +207,8 @@ public sealed partial class MediaInfoDialog : ContentDialog {
                 e.Cancel = true;
                 FileUtil.OpenWithAssociatedApp(result.After.FilePath);
             })
-            .SecondaryButton("Exit Editor", isDefault:false, onClick:null)
+            .SecondaryButton("Complete", isDefault:false, onClick:null)
             .ShowAsync();
-        if (r == ContentDialogResult.Secondary) {
-            dialogService.PageService.DispatcherQueue?.TryEnqueue(() => {
-                dialogService.PageService.Window?.Close();
-            });
-        }
+        return r == ContentDialogResult.Secondary;
     }
 }
