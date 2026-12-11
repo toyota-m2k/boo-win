@@ -68,7 +68,7 @@ public class EditorWindowViewModel : IItemService {
         ConvertModel.AnalyzeCommand.Subscribe(AnalyzeMedia);
         WindowTitle = TargetItem.Select(item => {
             var name = item?.Name;
-            return string.IsNullOrEmpty(name) ? "Boo Editor" : name;
+            return string.IsNullOrEmpty(name) ? "ButlerDeck" : $"ButlerDeck - {name}";
         }).ToReadOnlyReactivePropertySlim<string>();
         HelpCommand.Subscribe(KeyCommandHelp);
         KeyCommandManager = new EditorKeyCommand(this);

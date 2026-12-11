@@ -27,6 +27,10 @@
         </Style>
     </Page.Resources>
 
+    <Grid HorizontalAlignment="Stretch"
+          VerticalAlignment="Stretch"
+          Background="Transparent">
+
     <Grid Padding="24,16,24,20" RowSpacing="12" MaxWidth="800">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -213,5 +217,6 @@
                 </StackPanel>
             </Button>
         </StackPanel>
+    </Grid>
     </Grid>
 </Page>
