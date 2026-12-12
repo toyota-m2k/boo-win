@@ -30,6 +30,7 @@ public interface IAppConfigService {
     string SettingsName { get; }
     string SettingsPath { get; }
     bool IsMSIX { get; }
+    string MiscConfig { get; }
 
     bool NeedsConfirmOnExit { get; set; }
     void Restart();

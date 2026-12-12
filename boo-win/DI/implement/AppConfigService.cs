@@ -21,6 +21,8 @@ internal class AppConfigService : IAppConfigService {
 
     public bool IsMSIX { get; }
 
+    public string MiscConfig { get; }
+
     private string? customAppDataPath = null;
 
     public string AppDataPath {
@@ -56,11 +58,16 @@ internal class AppConfigService : IAppConfigService {
             AppName = package.DisplayName;
             var v = Package.Current.Id.Version;
             AppVersion = new(v.Major, v.Minor, v.Build, v.Revision);
+            MiscConfig = "P";
         } else {
             var assemblyName = Assembly.GetExecutingAssembly().GetName();
             AppName = assemblyName.Name ?? "who am i?";
             AppVersion = assemblyName.Version ?? new Version(0,0,0,0);
+            MiscConfig = "U";
         }
+#if DEBUG
+        MiscConfig += " (DBG)";
+#endif
         var appPath = AppDataPath;
         if (!Directory.Exists(appPath)) {
             Directory.CreateDirectory(appPath);

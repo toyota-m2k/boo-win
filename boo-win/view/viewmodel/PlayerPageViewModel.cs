@@ -45,7 +45,7 @@ public class PlayerPageViewModel
 
     // Host / Playlist / Item
 
-    public ReactiveProperty<PeerHost?> CurrentHost { get; } = new();
+    //public ReactiveProperty<PeerHost?> CurrentHost { get; } = new();
     public ReactiveProperty<MediaItemList> ItemListSource { get; } = new(MediaItemList.Empty);
     public ReadOnlyReactiveProperty<List<IMediaItem>> ItemList { get; }
     public ReactiveProperty<IMediaItem?> SelectedItem { get; } = new();
@@ -126,7 +126,20 @@ public class PlayerPageViewModel
                 var currentItem = SelectedItem.Value;
                 var position = PlayerModel.PlayerPosition.Value;
                 var newList = list.Items.Where(it => filter.Filter(_clientService, it)).SortBy(sorter).ToList();
-                ReservePlayingItem(currentItem?.Id, position);
+                var currentHost = _settingsService.CurrentHost as IHostStatus;
+                if (currentItem!=null) {
+                    _settingsService.UpdateCurrentHostStatus(currentItem.Id, position, save:false);
+                    ReservePlayingItem(currentItem.Id, position);
+                } 
+                else if (currentHost !=null) {
+                    if (!string.IsNullOrEmpty(currentHost.LastPlayingId)) {
+                        ReservePlayingItem(currentHost.LastPlayingId, currentHost.LastPlayingPosition);
+                    } else {
+                        // 前回の再生アイテムが存在しない場合は、リストの先頭を選択する。
+                        ReservePlayingItem(null, 0);
+                    }
+
+                }
                 return newList;
             }).ToReadOnlyReactiveProperty();
 
@@ -203,7 +216,7 @@ public class PlayerPageViewModel
         if (currentHost == null) {
             return false;
         }
-        CurrentHost.Value = currentHost;
+        //CurrentHost.Value = currentHost;
         await _clientService.SetCurrentHostAsync(currentHost);
         PlayerModel.ChapterEditable.Value = _clientService.Capability.CanEditChapter;
         ItemListSource.Value = await _clientService.GetMediaItemListAsync();
@@ -230,9 +243,12 @@ public class PlayerPageViewModel
         //FilterModel.CategoryList.Value = [BuiltInCategory.All, .. _clientService.CategorySupport.Categories, BuiltInCategory.Unspecified];
         //FilterModel.SelectedCategory.Value = FilterModel.CategoryList.Value[0];
 
-        ReservePlayingItem(currentHost.LastPlayingId, currentHost.LastPlayingPosition);
-        
-        
+        //var lastItemId = currentHost.LastPlayingId;
+        //if (lastItemId!=null) {
+        //    ReservePlayingItem(lastItemId, currentHost.LastPlayingPosition);
+        //}
+
+
 
         //_pageService.DispatcherQueue?.TryEnqueue(() => {
         //    var lastPlayingId = currentHost.LastPlayingId;
@@ -252,10 +268,9 @@ public class PlayerPageViewModel
      * MediaPlayer にソースがロードされたタイミング（=NaturalDurationChanged）での、再生位置復元を予約する。
      */
     private void ReservePlayingItem(string? lastPlayingId, long position) {
-        if (string.IsNullOrEmpty(lastPlayingId)) return;
         _pageService.DispatcherQueue?.EnqueueAsync(async () => {
             await Task.Delay(500);
-            var item = ItemList.Value.Find(it => it.Id == lastPlayingId);
+            var item = lastPlayingId!=null ? ItemList.Value.Find(it => it.Id == lastPlayingId) : ItemList.Value.FirstOrDefault();
             if (item != null) {
                 if (item.IsAV) {
                     PlayerModel.ReservedPlayingItemPosition = (item.Id, position);
@@ -283,7 +298,7 @@ public class PlayerPageViewModel
      * Filter, Sorter, SlideShowの状態を保存する。
      */
     private void SaveAdditionals() {
-        var currentHost = CurrentHost.Value;
+        var currentHost = _settingsService.CurrentHost;
         if (currentHost == null) return;
         var additionals = _settingsService.Additionals[currentHost];
         additionals.Filter = FilterModel.AsSettings();

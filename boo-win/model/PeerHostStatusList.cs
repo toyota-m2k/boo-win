@@ -135,6 +135,7 @@ public class PeerHostStatusList {
         }
     }
 
+    // for unit test only
     public void UpdateCurrentStatus(string lastPlayingId, long lastPlayingPosition) {
         var currentHost = CurrentHost;
         if (currentHost != null) {
