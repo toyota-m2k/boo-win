@@ -5,7 +5,6 @@ using BooWin.model.editor;
 using BooWin.model.google;
 using BooWin.view.dialog;
 using io.github.toyota32k.BooLib.Utils;
-using Microsoft.Windows.Storage.Pickers;
 using Reactive.Bindings;
 using Reactive.Bindings.TinyLinq;
 using System;

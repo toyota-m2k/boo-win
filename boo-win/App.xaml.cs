@@ -7,7 +7,6 @@ using io.github.toyota32k.BooLib.Server.client;
 using io.github.toyota32k.BooLib.Utils;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Dispatching;
-using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.Windows.AppLifecycle;
 using System;

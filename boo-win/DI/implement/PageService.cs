@@ -1,5 +1,4 @@
 ﻿using BooWin.DI.contract;
-using Microsoft.Extensions.Logging;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -8,7 +7,6 @@ using Reactive.Bindings;
 using System;
 using System.Reactive.Linq;
 using System.Threading;
-using Windows.UI.WebUI;
 
 namespace BooWin.DI.implement;
 

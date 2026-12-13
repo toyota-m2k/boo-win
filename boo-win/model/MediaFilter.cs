@@ -1,5 +1,4 @@
 ﻿using BooWin.DI.contract;
-using BooWin.view.viewmodel;
 using io.github.toyota32k.BooLib.Utils;
 using System;
 using System.Collections.Generic;

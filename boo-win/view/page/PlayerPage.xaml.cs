@@ -1,4 +1,3 @@
-using BooWin.model;
 using BooWin.view.viewmodel;
 using io.github.toyota32k.BooLib.Utils;
 using Microsoft.UI.Xaml.Controls;

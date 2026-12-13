@@ -1,15 +1,11 @@
 ﻿using BooWin.DI.contract;
-using BooWin.DI.implement;
 using BooWin.model;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
 using Reactive.Bindings;
 using System;
-using System.Collections.Generic;
 using System.Reactive.Linq;
-using System.Text;
-using Windows.Media.Playback;
 
 namespace BooWin.view.viewmodel; 
 public class PhotoViewerViewModel {

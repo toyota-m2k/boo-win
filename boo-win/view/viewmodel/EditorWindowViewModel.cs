@@ -1,20 +1,16 @@
 ﻿using BooWin.DI.contract;
-using BooWin.DI.implement;
 using BooWin.model;
 using BooWin.model.editor;
 using BooWin.view.dialog;
-using HttpMultipartParser;
 using io.github.toyota32k.BooLib.Media;
 using io.github.toyota32k.BooLib.Utils;
 using Microsoft.Windows.Storage.Pickers;
 using Reactive.Bindings;
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Reactive.Linq;
-using System.Text;
 using System.Threading.Tasks;
 
 namespace BooWin.view.viewmodel;

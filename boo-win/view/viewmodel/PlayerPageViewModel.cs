@@ -6,15 +6,12 @@ using BooWin.view.dialog;
 using CommunityToolkit.WinUI;
 using io.github.toyota32k.BooLib.Utils;
 using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Media;
-using Microsoft.UI.Xaml.Media.Imaging;
 using Reactive.Bindings;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reactive.Linq;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace BooWin.view.viewmodel;
