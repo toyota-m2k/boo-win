@@ -45,6 +45,13 @@ public sealed partial class EditSessionListDialog : ContentDialog {
         }
     }
 
+    private void OnDeleteAllClick(object sender, RoutedEventArgs e) {
+        foreach (var session in Sessions.ToList()) {
+            _store.Delete(session.SessionId, deleteCache: App.FindEditorWindow(session.SessionId) == null);
+            Sessions.Remove(session);
+        }
+    }
+
     /// <summary>
     /// 編集中セッション一覧ダイアログを表示する
     /// </summary>
@@ -67,4 +74,5 @@ public sealed partial class EditSessionListDialog : ContentDialog {
         }
         return dialog.SelectedSessions;
     }
+
 }

@@ -33,16 +33,28 @@
                 </DataTemplate>
             </ListView.ItemTemplate>
         </ListView>
-        <Button
-            x:Name="DeleteButton"
+        <StackPanel
             Grid.Row="1"
+            Orientation="Horizontal"
             HorizontalAlignment="Left"
-            IsEnabled="False"
-            Click="OnDeleteClick">
-            <StackPanel Orientation="Horizontal" Spacing="8">
-                <FontIcon Glyph="&#xE74D;" FontSize="14"/>
-                <TextBlock Text="Delete"/>
-            </StackPanel>
-        </Button>
+            >
+            <Button
+                x:Name="DeleteButton"
+                IsEnabled="False"
+                Click="OnDeleteClick">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <FontIcon Glyph="&#xE74D;" FontSize="14"/>
+                    <TextBlock Text="Delete"/>
+                </StackPanel>
+            </Button>
+            <Button
+                x:Name="DeleteAllButton"
+                Click="OnDeleteAllClick">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <FontIcon Glyph="&#xE894;" FontSize="14"/>
+                    <TextBlock Text="Delete All"/>
+                </StackPanel>
+            </Button>
+        </StackPanel>
     </Grid>
 </ContentDialog>
