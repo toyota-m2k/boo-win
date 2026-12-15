@@ -10,21 +10,45 @@
     mc:Ignorable="d">
 
     <Page.Resources>
-        <Style x:Key="ToolIconButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+        <Style x:Key="SectionTitleBorderStyle" TargetType="Border">
+            <Setter Property="Background" Value="{ThemeResource SubtleFillColorSecondaryBrush}"/>
+            <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="12,8"/>
+        </Style>
+        <Style x:Key="ListBorderStyle" TargetType="Border">
+            <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}"/>
+            <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="4"/>
+        </Style>
+        <Style x:Key="EntryListItemStyle" TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Padding" Value="12,6,8,6"/>
+        </Style>
+        <Style x:Key="SectionIconStyle" TargetType="FontIcon">
+            <Setter Property="FontSize" Value="22"/>
+            <Setter Property="Foreground" Value="{ThemeResource AccentTextFillColorPrimaryBrush}"/>
+        </Style>
+        <Style x:Key="IconButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+        <Style x:Key="ToolIconButtonStyle" TargetType="Button" BasedOn="{StaticResource IconButtonStyle}">
             <Setter Property="Width" Value="40"/>
             <Setter Property="Height" Value="40"/>
-            <Setter Property="Padding" Value="0"/>
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="CornerRadius" Value="6"/>
         </Style>
-        <Style x:Key="ItemIconButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+        <Style x:Key="ItemIconButtonStyle" TargetType="Button" BasedOn="{StaticResource IconButtonStyle}">
             <Setter Property="Width" Value="32"/>
             <Setter Property="Height" Value="32"/>
-            <Setter Property="Padding" Value="0"/>
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="CornerRadius" Value="4"/>
+        </Style>
+        <Style x:Key="OpenButtonStyle" TargetType="Button" BasedOn="{StaticResource AccentButtonStyle}">
+            <Setter Property="Padding" Value="16,8"/>
         </Style>
     </Page.Resources>
 
@@ -48,12 +72,9 @@
                         <RowDefinition Height="*"/>
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
-                    <Border 
-                        Background="{ThemeResource SubtleFillColorSecondaryBrush}"
-                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                        BorderThickness="1" CornerRadius="8" Padding="12,8">
+                    <Border Style="{StaticResource SectionTitleBorderStyle}">
                         <StackPanel Orientation="Horizontal" Spacing="10">
-                            <FontIcon Glyph="&#xE768;" FontSize="22" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"/>
+                            <FontIcon Glyph="&#xE768;" Style="{StaticResource SectionIconStyle}"/>
                             <TextBlock Text="Player" Style="{StaticResource SubtitleTextBlockStyle}"/>
                         </StackPanel>
                     </Border>
@@ -65,7 +86,7 @@
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                            <FontIcon Glyph="&#xE968;" FontSize="22" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"/>
+                            <FontIcon Glyph="&#xE968;" Style="{StaticResource SectionIconStyle}"/>
                             <TextBlock Text="Hosts" Style="{StaticResource SubtitleTextBlockStyle}" VerticalAlignment="Center"/>
                         </StackPanel>
                         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
@@ -87,26 +108,15 @@
                     </Grid>
 
                     <!-- Host list -->
-                    <Border 
-                        Grid.Row="2"
-                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                        BorderThickness="1"
-                        CornerRadius="8"
-                        Padding="4">
+                    <Border Grid.Row="2" Style="{StaticResource ListBorderStyle}">
                         <ListView
                             x:Name="HostListView"
                             ItemsSource="{x:Bind ViewModel.HostList}"
                             SelectedItem="{x:Bind ViewModel.CurrentHost.Value, Mode=TwoWay}"
                             DoubleTapped="OnListDoubleTapped"
                             HorizontalAlignment="Stretch"
-                            VerticalAlignment="Stretch">
-                            <ListView.ItemContainerStyle>
-                                <Style TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
-                                    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-                                    <Setter Property="Padding" Value="12,6,8,6"/>
-                                </Style>
-                            </ListView.ItemContainerStyle>
+                            VerticalAlignment="Stretch"
+                            ItemContainerStyle="{StaticResource EntryListItemStyle}">
                             <ListView.ItemTemplate>
                                 <DataTemplate x:DataType="local:PeerHost">
                                     <Grid 
@@ -194,8 +204,7 @@
                             IsChecked="{x:Bind ViewModel.AutoStartPlayer.Value, Mode=TwoWay}"
                             VerticalAlignment="Center"/>
                         <Button 
-                            Style="{StaticResource AccentButtonStyle}"
-                            Padding="16,8"
+                            Style="{StaticResource OpenButtonStyle}"
                             Command="{x:Bind ViewModel.GotoPlayerPageCommand}"
                             IsEnabled="{x:Bind ViewModel.CanOpenPlayerPage.Value, Mode=OneWay}">
                             <StackPanel Orientation="Horizontal" Spacing="8">
@@ -213,12 +222,9 @@
                         <RowDefinition Height="*"/>
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
-                    <Border 
-                        Background="{ThemeResource SubtleFillColorSecondaryBrush}"
-                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                        BorderThickness="1" CornerRadius="8" Padding="12,8">
+                    <Border Style="{StaticResource SectionTitleBorderStyle}">
                         <StackPanel Orientation="Horizontal" Spacing="10">
-                            <FontIcon Glyph="&#xE8C6;" FontSize="22" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"/>
+                            <FontIcon Glyph="&#xE8C6;" Style="{StaticResource SectionIconStyle}"/>
                             <TextBlock Text="Editor" Style="{StaticResource SubtitleTextBlockStyle}"/>
                         </StackPanel>
                     </Border>
@@ -228,7 +234,7 @@
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                            <FontIcon Glyph="&#xE8B7;" FontSize="22" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"/>
+                            <FontIcon Glyph="&#xE8B7;" Style="{StaticResource SectionIconStyle}"/>
                             <TextBlock Text="Files" Style="{StaticResource SubtitleTextBlockStyle}" VerticalAlignment="Center"/>
                         </StackPanel>
                         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
@@ -253,22 +259,13 @@
                             </Button>
                         </StackPanel>
                     </Grid>
-                    <Border 
-                        Grid.Row="2"
-                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                        BorderThickness="1" CornerRadius="8" Padding="4">
+                    <Border Grid.Row="2" Style="{StaticResource ListBorderStyle}">
                         <ListView x:Name="SessionListView"
                           SelectionMode="Extended"
                           ItemsSource="{x:Bind ViewModel.Sessions}"
                           SelectionChanged="OnSessionSelectionChanged"
-                          DoubleTapped="OnSessionDoubleTapped">
-                            <ListView.ItemContainerStyle>
-                                <Style TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
-                                    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-                                    <Setter Property="Padding" Value="12,6,8,6"/>
-                                </Style>
-                            </ListView.ItemContainerStyle>
+                          DoubleTapped="OnSessionDoubleTapped"
+                          ItemContainerStyle="{StaticResource EntryListItemStyle}">
                             <ListView.ItemTemplate>
                                 <DataTemplate x:DataType="vm:EditSessionListItem">
                                     <Grid 
@@ -305,7 +302,7 @@
                             Content="Select All" Padding="16,8" Click="OnSelectAllSessionsClick"
                             IsEnabled="{x:Bind ViewModel.HasSessions.Value, Mode=OneWay}"/>
                         <Button 
-                            Style="{StaticResource AccentButtonStyle}" Padding="16,8"
+                            Style="{StaticResource OpenButtonStyle}"
                             Command="{x:Bind ViewModel.OpenSelectedSessionsCommand}"
                             IsEnabled="{x:Bind ViewModel.CanOpenSelectedSessions.Value, Mode=OneWay}">
                             <StackPanel Orientation="Horizontal" Spacing="8">
