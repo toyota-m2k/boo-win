@@ -43,7 +43,15 @@ public class EntryPageViewModel {
     public ReactiveCommand GotoPlayerPageCommand { get; } = new();
     public ReactiveCommand OpenEditorCommand { get; } = new();
     public ReactiveCommand OpenGooglePhotoCommand { get; } = new();
-    public ReactiveCommand ShowEditSessionsCommand { get; } = new();
+    public ReactiveCommand OpenSelectedSessionsCommand { get; } = new();
+    public ReactiveCommand DeleteSelectedSessionsCommand { get; } = new();
+    public ReactiveCommand<EditSessionListItem> DeleteSessionCommand { get; } = new();
+
+    public EditSessionList Sessions { get; } = new();
+    public ReactiveProperty<bool> HasSelectedSessions { get; } = new(false);
+    public ReactiveProperty<bool> CanOpenSelectedSessions { get; } = new(false);
+    public ReactiveProperty<bool> HasSessions { get; } = new(false);
+    private List<EditSession> _selectedSessions = new();
 
     //private bool HostListModified = false;
 
@@ -71,7 +79,9 @@ public class EntryPageViewModel {
         GotoPlayerPageCommand.Subscribe(GotoPlayerPage);
         OpenEditorCommand.Subscribe(OpenEditor);
         OpenGooglePhotoCommand.Subscribe(OpenGooglePhoto);
-        ShowEditSessionsCommand.Subscribe(() => _ = ShowEditSessionsAsync(onlyIfAny: false));
+        OpenSelectedSessionsCommand.Subscribe(() => _ = OpenSessionsAsync(_selectedSessions.ToList()));
+        DeleteSelectedSessionsCommand.Subscribe(() => DeleteSessions(_selectedSessions.ToList()));
+        DeleteSessionCommand.Subscribe(item => DeleteSessions(new[] { item.Session }));
 
         CurrentHost.Value = _settingsService.CurrentHost;
         CanOpenPlayerPage = CurrentHost.CombineLatest(IsHostAvailable, (host,a) => host != null && a).ToReadOnlyReactiveProperty();
@@ -181,11 +191,32 @@ public class EntryPageViewModel {
         }
     }
 
+    public void RefreshSessions() {
+        Sessions.Synchronize(_sessionStore.List());
+        HasSessions.Value = Sessions.Count > 0;
+    }
+
+    public void SetSelectedSessions(IEnumerable<EditSessionListItem> sessions) {
+        _selectedSessions = sessions.Select(item => item.Session).ToList();
+        HasSelectedSessions.Value = _selectedSessions.Count > 0;
+        CanOpenSelectedSessions.Value = _selectedSessions.Count > 0 && _selectedSessions.All(it => it.IsValid);
+    }
+
+    private void DeleteSessions(IEnumerable<EditSession> sessions) {
+        foreach (var session in sessions) {
+            _sessionStore.Delete(session.SessionId, deleteCache: App.FindEditorWindow(session.SessionId) == null);
+        }
+    }
+
     /// <summary>
     /// 編集中セッションの一覧を表示し、選択されたセッションを EditorWindow で開く
     /// </summary>
     public async Task ShowEditSessionsAsync(bool onlyIfAny) {
         var sessions = await EditSessionListDialog.ShowAsync(_dialogService, _sessionStore, onlyIfAny);
+        await OpenSessionsAsync(sessions);
+    }
+
+    private async Task OpenSessionsAsync(IEnumerable<EditSession> sessions) {
         var failed = new List<string>();
         foreach (var session in sessions) {
             if (!await App.OpenEditorSession(session)) {

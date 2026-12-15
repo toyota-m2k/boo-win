@@ -1,4 +1,5 @@
 using BooWin.model.editor;
+using System;
 using System.Collections.Generic;
 
 namespace BooWin.DI.contract;
@@ -7,6 +8,8 @@ namespace BooWin.DI.contract;
 /// EditorWindow の編集中セッションを cache\sessions フォルダに JSON として永続化する
 /// </summary>
 public interface IEditSessionStore {
+    event Action? Changed;
+
     /// <summary>
     /// 全セッションを更新日時の新しい順に取得
     /// </summary>

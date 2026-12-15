@@ -20,9 +20,62 @@ namespace BooWin.view.page;
 /// </summary>
 public sealed partial class EntryPage : Page {
     public EntryPageViewModel ViewModel { get; }
+    private readonly IEditSessionStore _sessionStore;
+    private bool _refreshingSessions;
+
     public EntryPage() {
         ViewModel = App.GetService<EntryPageViewModel>();
+        _sessionStore = App.GetService<IEditSessionStore>();
         InitializeComponent();
+        Loaded += OnPageLoaded;
+        Unloaded += OnPageUnloaded;
+    }
+
+    private void OnPageLoaded(object sender, RoutedEventArgs e) {
+        _sessionStore.Changed += OnSessionsChanged;
+        RefreshSessions();
+    }
+
+    private void OnPageUnloaded(object sender, RoutedEventArgs e) {
+        _sessionStore.Changed -= OnSessionsChanged;
+    }
+
+    private void OnSessionsChanged() {
+        DispatcherQueue.TryEnqueue(() => {
+            if (IsLoaded) RefreshSessions();
+        });
+    }
+
+    private void RefreshSessions() {
+        _refreshingSessions = true;
+        try {
+            ViewModel.RefreshSessions();
+        } finally {
+            _refreshingSessions = false;
+        }
+        ViewModel.SetSelectedSessions(SessionListView.SelectedItems.OfType<EditSessionListItem>());
+    }
+
+    private void OnSessionSelectionChanged(object sender, SelectionChangedEventArgs e) {
+        if (!_refreshingSessions) {
+            ViewModel.SetSelectedSessions(SessionListView.SelectedItems.OfType<EditSessionListItem>());
+        }
+    }
+
+    private void OnSelectAllSessionsClick(object sender, RoutedEventArgs e) {
+        SessionListView.SelectAll();
+    }
+
+    private void OnDeleteSessionClick(object sender, RoutedEventArgs e) {
+        if (((FrameworkElement)sender).DataContext is EditSessionListItem item) {
+            ViewModel.DeleteSessionCommand.Execute(item);
+        }
+    }
+
+    private void OnSessionDoubleTapped(object sender, DoubleTappedRoutedEventArgs e) {
+        if ((e.OriginalSource as FrameworkElement)?.DataContext is EditSessionListItem && ViewModel.CanOpenSelectedSessions.Value) {
+            ViewModel.OpenSelectedSessionsCommand.Execute();
+        }
     }
 
     // ListView のアイテムのコンテキストメニューのクリックイベントハンドラ
@@ -115,7 +168,7 @@ public sealed partial class EntryPage : Page {
     /// 起動直後の処理：編集中セッションがあれば一覧を表示し、その後 AutoStart を処理する
     /// </summary>
     private async Task StartupAsync() {
-        await ViewModel.ShowEditSessionsAsync(onlyIfAny: true);
+        //await ViewModel.ShowEditSessionsAsync(onlyIfAny: true);
         if (ViewModel.AutoStartPlayer.Value) {
             await SafeGotoPlayerPage();
         }

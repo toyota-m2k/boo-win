@@ -80,7 +80,7 @@ public class GooglePhotosPickerService : IDisposable {
         }
         _credential = await GoogleWebAuthorizationBroker.AuthorizeAsync(
             new ClientSecrets { ClientId = CLIENT_ID, ClientSecret = CLIENT_SECRET },
-            [SCOPE],
+            (string[])[SCOPE],
             "user",
             token,
             new FileDataStore(_tokenStorePath, true));

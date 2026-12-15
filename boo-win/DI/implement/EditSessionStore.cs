@@ -20,6 +20,8 @@ public class EditSessionStore : IEditSessionStore {
     private readonly string _sessionPath;
     private readonly object _lock = new();
 
+    public event Action? Changed;
+
     public EditSessionStore(IAppConfigService appConfigService) {
         _cachePath = appConfigService.CachePath;
         _sessionPath = Path.Combine(_cachePath, "sessions");
@@ -74,8 +76,10 @@ public class EditSessionStore : IEditSessionStore {
             } catch (Exception e) {
                 Logger.Error(e, $"cannot save session: {path}");
                 FileUtil.SafeDelete(tmp);
+                return;
             }
         }
+        Changed?.Invoke();
     }
 
     public void Delete(string sessionId, bool deleteCache) {
@@ -89,6 +93,7 @@ public class EditSessionStore : IEditSessionStore {
             }
             FileUtil.SafeDelete(path);
         }
+        Changed?.Invoke();
     }
 
     public void DiscardItem(IEditorItem item) {
@@ -98,6 +103,7 @@ public class EditSessionStore : IEditSessionStore {
                 DeleteCacheFile(item.FilePath);
             }
         }
+        Changed?.Invoke();
     }
 
     /// <summary>

@@ -246,13 +246,13 @@ namespace BooWin {
                     store.Save(EditSession.FromItem(item));
                 }
             }
-            var app = (App)Current;
-            var created = app._window == null;
-            app.ShowMainWindow();
-            if (!created) {
-                // 新規作成時は EntryPage の起動処理で選択ダイアログが表示される
-                await GetService<EntryPageViewModel>().ShowEditSessionsAsync(onlyIfAny: true);
-            }
+            //var app = (App)Current;
+            //var created = app._window == null;
+            //app.ShowMainWindow();
+            //if (!created) {
+            //    // 新規作成時は EntryPage の起動処理で選択ダイアログが表示される
+            //    await GetService<EntryPageViewModel>().ShowEditSessionsAsync(onlyIfAny: true);
+            //}
         }
 
         private void ShowMainWindow() {
