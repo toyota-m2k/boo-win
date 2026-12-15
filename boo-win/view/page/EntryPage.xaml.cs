@@ -1,6 +1,7 @@
 using BooWin.DI.contract;
 using BooWin.model;
 using BooWin.view.viewmodel;
+using CommunityToolkit.WinUI;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
@@ -74,7 +75,10 @@ public sealed partial class EntryPage : Page {
 
     private void OnSessionDoubleTapped(object sender, DoubleTappedRoutedEventArgs e) {
         if ((e.OriginalSource as FrameworkElement)?.DataContext is EditSessionListItem && ViewModel.CanOpenSelectedSessions.Value) {
-            ViewModel.OpenSelectedSessionsCommand.Execute();
+            DispatcherQueue.EnqueueAsync(async () => {
+                await Task.Delay(100);
+                ViewModel.OpenSelectedSessionsCommand.Execute();
+            });
         }
     }
 
