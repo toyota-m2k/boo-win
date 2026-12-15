@@ -1,5 +1,7 @@
 using io.github.toyota32k.BooLib.Media;
 using io.github.toyota32k.BooLib.Media.builtin;
+using System.Buffers.Binary;
+using System.Text;
 using Windows.Graphics.Imaging;
 using Windows.Media.Editing;
 using Windows.Media.MediaProperties;
@@ -57,6 +59,40 @@ public class BuiltInConverterRotationTest {
         var result = await composition.RenderToFileAsync(source, MediaTrimmingPreference.Precise, profile);
         Assert.AreEqual(TranscodeFailureReason.None, result);
         return source.Path;
+    }
+
+    private static void SetInputRotation(string path, RotationAngle angle) {
+        var bytes = File.ReadAllBytes(path);
+        int FindBox(int start, int end, string type) {
+            for (int position = start; position + 8 <= end;) {
+                int size = checked((int)BinaryPrimitives.ReadUInt32BigEndian(bytes.AsSpan(position, 4)));
+                if (size < 8 || size > end - position) {
+                    throw new InvalidDataException("Invalid MP4 test fixture box size.");
+                }
+                if (Encoding.ASCII.GetString(bytes, position + 4, 4) == type) return position;
+                position += size;
+            }
+            throw new InvalidDataException($"Missing MP4 test fixture box: {type}");
+        }
+        int FindChild(int parent, string type) {
+            int size = checked((int)BinaryPrimitives.ReadUInt32BigEndian(bytes.AsSpan(parent, 4)));
+            return FindBox(parent + 8, parent + size, type);
+        }
+        int moov = FindBox(0, bytes.Length, "moov");
+        int trak = FindChild(moov, "trak");
+        int tkhd = FindChild(trak, "tkhd");
+        int matrixOffset = tkhd + (bytes[tkhd + 8] == 1 ? 60 : 48);
+        (int a, int b, int c, int d) = angle switch {
+            RotationAngle.Rotate90 => (0, 1, -1, 0),
+            RotationAngle.Rotate180 => (-1, 0, 0, -1),
+            RotationAngle.Rotate270 => (0, -1, 1, 0),
+            _ => (1, 0, 0, 1)
+        };
+        int[] matrix = [a << 16, b << 16, 0, c << 16, d << 16, 0, 0, 0, 1 << 30];
+        for (int i = 0; i < matrix.Length; i++) {
+            BinaryPrimitives.WriteInt32BigEndian(bytes.AsSpan(matrixOffset + i * 4, 4), matrix[i]);
+        }
+        File.WriteAllBytes(path, bytes);
     }
 
     private static async Task AssertVideoAsync(string path, RotationAngle angle, double seconds, TimeSpan position, uint width = 320, uint height = 240) {
@@ -119,19 +155,71 @@ public class BuiltInConverterRotationTest {
     }
 
     [TestMethod]
-    public async Task RotationRespectsSizeAndFrameRateLimits() {
+    [DataRow(RotationAngle.None)]
+    [DataRow(RotationAngle.Rotate90)]
+    [DataRow(RotationAngle.Rotate180)]
+    [DataRow(RotationAngle.Rotate270)]
+    public async Task RotationRespectsSizeAndFrameRateLimits(RotationAngle angle) {
         var directory = Path.Combine(Path.GetTempPath(), "boo-rotation-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(directory);
         try {
             var input = await CreateVideoAsync(directory);
             var output = Path.Combine(directory, "scaled.mp4");
-            var converter = new BuiltInConverter { Rotation = Rotation.Rotate90, MaxLengthInPixel = 160, MaxFrameRate = 15 };
+            var converter = new BuiltInConverter { Rotation = Rotation.Of(angle), MaxLengthInPixel = 160, MaxFrameRate = 15 };
             var result = await converter.CompressAsync(input, output, new MediaProgress());
             Assert.IsTrue(result.Result, result.Exception?.ToString());
-            await AssertVideoAsync(output, RotationAngle.Rotate90, 3, TimeSpan.FromSeconds(1), 160, 120);
+            await AssertVideoAsync(output, angle, 3, TimeSpan.FromSeconds(1), 160, 120);
             var clip = await MediaClip.CreateFromFileAsync(await StorageFile.GetFileFromPathAsync(output));
-            var rate = clip.GetVideoEncodingProperties().FrameRate;
+            var props = clip.GetVideoEncodingProperties();
+            bool sideways = angle is RotationAngle.Rotate90 or RotationAngle.Rotate270;
+            Assert.AreEqual(sideways ? 120u : 160u, props.Width);
+            Assert.AreEqual(sideways ? 160u : 120u, props.Height);
+            Assert.AreEqual(1u, props.PixelAspectRatio.Numerator);
+            Assert.AreEqual(1u, props.PixelAspectRatio.Denominator);
+            var rate = props.FrameRate;
             Assert.AreEqual(15.0, (double)rate.Numerator / rate.Denominator, 0.01);
+        } finally {
+            Directory.Delete(directory, true);
+        }
+    }
+
+    [TestMethod]
+    [DataRow(RotationAngle.None)]
+    [DataRow(RotationAngle.Rotate90)]
+    [DataRow(RotationAngle.Rotate180)]
+    [DataRow(RotationAngle.Rotate270)]
+    public async Task InputRotationRespectsSizeLimitAcrossOperations(RotationAngle angle) {
+        var directory = Path.Combine(Path.GetTempPath(), "boo-input-rotation-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        try {
+            var input = await CreateVideoAsync(directory);
+            SetInputRotation(input, angle);
+            bool sideways = angle is RotationAngle.Rotate90 or RotationAngle.Rotate270;
+            var converter = new BuiltInConverter { MaxLengthInPixel = 160, MaxFrameRate = 15 };
+            var analysis = await converter.AnalyzeAsync(input);
+            Assert.IsNotNull(analysis);
+            Assert.AreEqual(sideways ? 240 : 320, analysis.Video.Width);
+            Assert.AreEqual(sideways ? 320 : 240, analysis.Video.Height);
+
+            var compressed = Path.Combine(directory, "compressed.mp4");
+            var extracted = Path.Combine(directory, "extracted.mp4");
+            var combined = Path.Combine(directory, "combined.mp4");
+            var compression = await converter.CompressAsync(input, compressed, new MediaProgress());
+            Assert.IsTrue(compression.Result, compression.Exception?.ToString());
+            var extraction = await converter.ExtractAsync(input, extracted, new PlayRange(500, 2000), ExtractOption.TRANSCODE, new MediaProgress());
+            Assert.IsTrue(extraction.Result, extraction.Exception?.ToString());
+            var combination = await converter.CombineAsync([input, input], combined, true, new MediaProgress());
+            Assert.IsTrue(combination.Result, combination.Exception?.ToString());
+
+            foreach (var output in new[] { compressed, extracted, combined }) {
+                var clip = await MediaClip.CreateFromFileAsync(await StorageFile.GetFileFromPathAsync(output));
+                var props = clip.GetVideoEncodingProperties();
+                Assert.AreEqual(sideways ? 120u : 160u, props.Width, output);
+                Assert.AreEqual(sideways ? 160u : 120u, props.Height, output);
+                Assert.AreEqual(1u, props.PixelAspectRatio.Numerator, output);
+                Assert.AreEqual(1u, props.PixelAspectRatio.Denominator, output);
+                Assert.IsLessThanOrEqualTo(160u, Math.Max(props.Width, props.Height), output);
+            }
         } finally {
             Directory.Delete(directory, true);
         }
@@ -147,11 +235,11 @@ public class BuiltInConverterRotationTest {
         try {
             var input = await CreateVideoAsync(directory);
             var output = Path.Combine(directory, $"combined-{Guid.NewGuid():N}.mp4");
-            var processor = new MediaProcessor(false) { Rotation = Rotation.Of(angle) };
-            var result = await processor.TrimmingAsync(input, output, [new PlayRange(0, 1000), new PlayRange(1500, 2500)], new MediaProgress(), CancellationToken.None);
+            var processor = new MediaProcessor(false) { Rotation = Rotation.Of(angle), MaxLengthInPixel = 160 };
+            var result = await processor.TrimmingAsync(input, output, [new PlayRange(233, 1233), new PlayRange(1567, 2567)], new MediaProgress(), CancellationToken.None);
             Assert.IsTrue(result.Result, result.Exception?.ToString());
-            await AssertVideoAsync(output, angle, 2, TimeSpan.FromSeconds(0.5));
-            await AssertVideoAsync(output, angle, 2, TimeSpan.FromSeconds(1.5));
+            await AssertVideoAsync(output, angle, 2, TimeSpan.FromSeconds(0.5), 160, 120);
+            await AssertVideoAsync(output, angle, 2, TimeSpan.FromSeconds(1.5), 160, 120);
         } finally {
             Directory.Delete(directory, true);
         }
