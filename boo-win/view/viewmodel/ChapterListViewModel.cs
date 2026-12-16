@@ -26,12 +26,6 @@ public class ChapterListViewModel
         }
         yield return new TimeRange(checking, 0L); // 残りは最後まで有効（これ以降、無効領域はない）
     }
-    public static IList<TimeRange> TerminateRanges(IList<TimeRange> ranges, long duration) {
-        for (var i = 0; i < ranges.Count; i++) {
-            ranges[i] = ranges[i].Terminate(duration);
-        }
-        return ranges;
-    }
     #endregion
 
     #region Chapter List

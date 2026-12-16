@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 
 namespace BooWin.model;
 
@@ -57,5 +58,18 @@ public struct TimeRange {
     public static TimeRange Empty = new TimeRange(0, 0);
     public static long Clamp(TimeRange? clip, long pos) {
         return clip?.Clamp(pos) ?? pos;
+    }
+
+    public static IList<TimeRange> TerminateRanges(IList<TimeRange> ranges, long duration) {
+        for (var i = 0; i < ranges.Count; i++) {
+            ranges[i] = ranges[i].Terminate(duration);
+        }
+        return ranges;
+    }
+}
+
+public static class TimeRangeExt {
+    public static void TerminateRanges(this IList<TimeRange> ranges, long duration) {
+        TimeRange.TerminateRanges(ranges, duration);
     }
 }

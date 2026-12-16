@@ -149,11 +149,27 @@ public class EditorWindowViewModel : IItemService {
         }
     }
 
+    /**
+     * （デフォルト1秒）未満のゴミクズ範囲を除外する
+     */
+    public IList<TimeRange> StripScrubRanges(IList<TimeRange> srcList, long duration, long minSpanMs=1000) {
+        if (srcList.IsEmpty()) return srcList;
+        srcList.TerminateRanges(duration);
+        return srcList.Where(it => it.Span >= minSpanMs).ToList();
+    }
+
     public async void SaveAsAsync() {
         if (TargetItem.Value is IEditorItem item) {
             var win = _pageService.Window;
             if (win == null) return;
             var outputFilePath = OutputFilePath;
+            var chapters = PlayerModel.ChapterModel.ChapterList.Value;
+            var ranges = chapters.Any() ? StripScrubRanges(PlayerModel.ChapterModel.EnabledRanges, PlayerModel.NaturalDuration.Value) : null;
+            if (ranges != null && ranges.IsEmpty()) {
+                await _dialogService.ShowMessage("Error", "No effective ranges.");
+                return;
+            }
+
             if (string.IsNullOrEmpty(outputFilePath)) {
                 outputFilePath = await FileSavePickerBuilder.Create(win)
                     .SetTitle("Save Video As")
@@ -166,8 +182,7 @@ public class EditorWindowViewModel : IItemService {
                     .PickAsync();
                 if (outputFilePath == null) return;
             }
-            var chapters = PlayerModel.ChapterModel.ChapterList.Value;
-            var ranges = chapters.Any() ? PlayerModel.ChapterModel.EnabledRanges : null;
+
             var processor = new MediaProcessor(ConvertModel.UseFFMpeg.Value) {
                 MaxFrameRate = ConvertModel.MaxFrameRate.Value,
                 MaxLengthInPixel = ConvertModel.MaxLengthInPixel,
