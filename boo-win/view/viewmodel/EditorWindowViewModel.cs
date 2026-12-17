@@ -40,7 +40,7 @@ public class EditorWindowViewModel : IItemService {
     public PlayerViewModel PlayerModel { get; private set; }
     public MediaConvertViewModel ConvertModel { get; private set; }
     public List<Chapter> OrgChapters { get; private set; } = new();
-    public string? OutputFilePath { get; private set; }
+    //public string? OutputFilePath { get; private set; }
     public ReactiveCommand ExitEditorCommand { get; } = new();
     public ReactiveCommand HelpCommand { get; } = new ReactiveCommand();
     public EditorKeyCommand KeyCommandManager { get; }
@@ -164,7 +164,6 @@ public class EditorWindowViewModel : IItemService {
         if (TargetItem.Value is IEditorItem item) {
             var win = _pageService.Window;
             if (win == null) return;
-            var outputFilePath = OutputFilePath;
             var chapters = PlayerModel.ChapterModel.ChapterList.Value;
             var ranges = chapters.Any() ? StripScrubRanges(PlayerModel.ChapterModel.EnabledRanges, PlayerModel.NaturalDuration.Value) : null;
             if (ranges != null && ranges.IsEmpty()) {
@@ -172,17 +171,21 @@ public class EditorWindowViewModel : IItemService {
                 return;
             }
 
-            if (string.IsNullOrEmpty(outputFilePath)) {
-                outputFilePath = await FileSavePickerBuilder.Create(win)
-                    .SetTitle("Save Video As")
-                    .SetIdentifier("SaveVideoAs")
-                    .AddFileType("Video", ".mp4")
-                    .SetDefaultFileExtension(".mp4")
-                    .SetSuggestedFileName(item.Name)
-                    .SetSuggestedStartLocation(PickerLocationId.VideosLibrary)
-                    .ShowOverwritePrompt(true)
-                    .PickAsync();
-                if (outputFilePath == null) return;
+            var outputFilePath = await FileSavePickerBuilder.Create(win)
+                .SetTitle("Save Video As")
+                .SetIdentifier("SaveVideoAs")
+                .AddFileType("Video", ".mp4")
+                .SetDefaultFileExtension(".mp4")
+                .SetSuggestedFileName(item.Name)
+                .SetSuggestedStartLocation(PickerLocationId.VideosLibrary)
+                .ShowOverwritePrompt(true)
+                .PickAsync();
+            if (outputFilePath == null) return;
+
+            WorkFile? workFile = null;
+            if (FileUtil.IsSameFile(outputFilePath, item.FilePath)) {
+                workFile = WorkFile.CreateTempFile(inSameDir: false, outputFilePath);
+                outputFilePath = workFile.Path;
             }
 
             var processor = new MediaProcessor(ConvertModel.UseFFMpeg.Value) {
@@ -206,9 +209,17 @@ public class EditorWindowViewModel : IItemService {
             if (r?.Result == true) {
                 Logger.Info(r.ToString()!);
                 if (await MediaInfoDialog.ShowConvertResultAsync(_dialogService, "Saved", r, $"Video saved to:\n{outputFilePath}")) {
+                    if (workFile != null) {
+                        if (await _dialogService.ShowYesNo("Confirm", $"Do you want to replace the original file?\n{item.FilePath}\nwith the new file?\n{outputFilePath}")) {
+                            // 作業ファイル(outputFilePath) を元のファイル(item.FilePath) に置き換える
+                            FileUtil.SafeReplace(source: outputFilePath, destination: item.FilePath);
+                        }
+                    }
                     ExitEditorCommand.Execute();
                 }
             }
+
+            workFile?.Dispose();
         }
     }
 
