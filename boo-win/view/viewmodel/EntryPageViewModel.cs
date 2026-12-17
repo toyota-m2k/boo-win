@@ -33,6 +33,7 @@ public class EntryPageViewModel {
     public ReactiveProperty<bool> IsHostAvailable { get; } = new(false);
     public ReactiveProperty<bool> AutoStartPlayer { get; } = new(false);
     public bool FirstTime { get; set; } = true;
+    public ReactiveProperty<bool> IsBusy { get; } = new(false);
 
     public ReadOnlyReactiveProperty<bool> CanOpenPlayerPage { get; }
 
@@ -218,11 +219,17 @@ public class EntryPageViewModel {
 
     private async Task OpenSessionsAsync(IEnumerable<EditSession> sessions) {
         var failed = new List<string>();
-        foreach (var session in sessions) {
-            if (!await App.OpenEditorSession(session)) {
-                failed.Add(session.Name);
+        IsBusy.Value = true;
+        try {
+            foreach (var session in sessions) {
+                if (!await App.OpenEditorSession(session)) {
+                    failed.Add(session.Name);
+                }
             }
+        } finally {
+            IsBusy.Value = false;
         }
+
         if (failed.Count > 0) {
             await _dialogService.ShowMessage("Error", "Failed to open:\n" + string.Join("\n", failed));
         }
@@ -285,7 +292,12 @@ public class EntryPageViewModel {
             }
             var session = _sessionStore.Find(hash);
             if (session != null && session.IsValid) {
-                await App.OpenEditorSession(session);
+                IsBusy.Value = true;
+                try {
+                    await App.OpenEditorSession(session);
+                } finally {
+                    IsBusy.Value = false;
+                }
                 return;
             }
             var item = await DownloadGooglePhotoAsync(service, picked);

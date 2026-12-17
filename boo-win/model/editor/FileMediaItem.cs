@@ -15,9 +15,12 @@ public class FileMediaItem : IEditorItem {
     }
 
     public string FilePath { get; }
+    public MediaType MediaType { get; }
+
     private IAnalysis Analysis { get; }
     private FileMediaItem(string filePath, IAnalysis analysis) {
         FilePath = filePath;
+        MediaType = MediaTypeFromPath(filePath);
         Analysis = analysis;
         SessionId = SessionIdOf(filePath);
     }
@@ -57,22 +60,21 @@ public class FileMediaItem : IEditorItem {
 
     public DateTimeOffset Date => new DateTimeOffset(File.GetCreationTimeUtc(FilePath));
 
-    public MediaType MediaType {
-        get {
-            switch(Path.GetExtension(FilePath).ToLower()) {
-                case ".mp4":
-                case ".mov":
-                case ".avi":
-                case ".mkv":
-                    return MediaType.VIDEO;
-                case ".mp3":
-                case ".m4a":
-                    return MediaType.AUDIO;
-                default:
-                    return MediaType.PHOTO;
-            }
+    private static MediaType MediaTypeFromPath(string path) {
+        switch (Path.GetExtension(path).ToLower()) {
+            case ".mp4":
+            case ".mov":
+            case ".avi":
+            case ".mkv":
+                return MediaType.VIDEO;
+            case ".mp3":
+            case ".m4a":
+                return MediaType.AUDIO;
+            default:
+                return MediaType.PHOTO;
         }
     }
+
     public bool IsPhoto => this.MediaType == MediaType.PHOTO;
 
     public bool IsAV => !IsPhoto;

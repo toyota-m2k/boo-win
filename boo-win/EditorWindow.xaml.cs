@@ -3,6 +3,7 @@ using BooWin.model;
 using BooWin.model.editor;
 using BooWin.view.page;
 using BooWin.view.viewmodel;
+using io.github.toyota32k.BooLib.Utils;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
@@ -18,6 +19,7 @@ namespace BooWin;
 /// 複数インスタンスの同時起動が可能。Windowごとに独立したDIスコープを持つ。
 /// </summary>
 public sealed partial class EditorWindow : Window {
+    private readonly UtLog Logger = new UtLog("EditorWindow");
     public Frame RootFrame => _rootFrame;
     private readonly IServiceScope _scope;
     public IServiceProvider Services => _scope.ServiceProvider;

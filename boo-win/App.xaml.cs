@@ -54,7 +54,7 @@ namespace BooWin {
         /// <summary>
         /// 動画編集ウィンドウを開く（複数起動可）
         /// </summary>
-        public static EditorWindow OpenEditorWindow(IEditorItem item, List<Chapter>? chapters=null, string? host=null) {
+        public static EditorWindow OpenEditorWindow(IEditorItem item, List<Chapter>? chapters = null, string? host = null) {
             var opened = FindEditorWindow(item.SessionId);
             if (opened != null) {
                 opened.Activate();
@@ -85,6 +85,7 @@ namespace BooWin {
                 ? await FileMediaItem.FromPath(session.FilePath)
                 : CacheMediaItem.Create(session.FilePath, session.Item, session.SourceKind);
             if (item == null) return false;
+
             var window = new EditorWindow(item, null, session);
             RegisterWindow(window);
             window.Activate();
@@ -229,7 +230,8 @@ namespace BooWin {
                 var item = await FileMediaItem.FromPath(paths[0]);
                 if (item != null) {
                     OpenEditorWindow(item);
-                } else {
+                }
+                else {
                     Logger.Error($"cannot open: {paths[0]}");
                 }
                 return;
@@ -301,12 +303,14 @@ namespace BooWin {
             foreach (var c in commandLine) {
                 if (c == '"') {
                     inQuote = !inQuote;
-                } else if (char.IsWhiteSpace(c) && !inQuote) {
+                }
+                else if (char.IsWhiteSpace(c) && !inQuote) {
                     if (sb.Length > 0) {
                         yield return sb.ToString();
                         sb.Clear();
                     }
-                } else {
+                }
+                else {
                     sb.Append(c);
                 }
             }

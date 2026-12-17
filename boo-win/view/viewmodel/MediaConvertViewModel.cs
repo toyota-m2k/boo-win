@@ -94,15 +94,17 @@ public class MediaConvertViewModel {
 
         Encoder = UseFFMpeg.CombineLatest(BestEncoder, (ffmpeg,best) => ffmpeg && best!=null ? best : GGEncoder.Software).ToReadOnlyReactiveProperty<GGEncoder>();
         MinCRF = Encoder.Select(enc => enc.MinCRF).ToReadOnlyReactiveProperty<int>();
-        Observable.CombineLatest(editorItemRef, UseFFMpeg, async (item, ffmpeg) => {
+        Observable.CombineLatest(editorItemRef, UseFFMpeg, (item, ffmpeg) => {
             if (item == null ) { 
                 Analysis.Value = null;
             }
             else {
-                var processor = new MediaProcessor(ffmpeg);
-                var analysis = await processor.AnalyzeAsync(item.FilePath);
-                pageService.DispatcherQueue?.TryEnqueue(() => {
-                    Analysis.Value = analysis;
+                Task.Run(async () => {
+                    var processor = new MediaProcessor(ffmpeg);
+                    var analysis = await processor.AnalyzeAsync(item.FilePath);
+                    pageService.DispatcherQueue?.TryEnqueue(() => {
+                        Analysis.Value = analysis;
+                    });
                 });
             }
             return System.Reactive.Unit.Default;

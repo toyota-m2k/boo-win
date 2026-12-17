@@ -4,6 +4,7 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="using:BooWin.model"
+    xmlns:utils="using:io.github.toyota32k.BooLib.Utils"
     xmlns:vm="using:BooWin.view.viewmodel"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -314,5 +315,10 @@
                 </Grid>
             </Grid>
         </ScrollViewer>
+        <utils:CursorGrid 
+                Background="{ThemeResource SmokeFillColorDefaultBrush}"
+                Grid.Column="0" Grid.ColumnSpan="2" Busy="True" 
+                Visibility="{x:Bind ViewModel.IsBusy.Value, Mode=OneWay}"/>
+
     </Grid>
 </Page>
