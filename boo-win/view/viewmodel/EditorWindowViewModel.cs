@@ -12,6 +12,8 @@ using System.IO;
 using System.Linq;
 using System.Reactive.Linq;
 using System.Threading.Tasks;
+using static BooWin.view.dialog.EditorWindowDispositionDialog;
+using static System.Collections.Specialized.BitVector32;
 
 namespace BooWin.view.viewmodel;
 
@@ -39,7 +41,7 @@ public class EditorWindowViewModel : IItemService {
     public MediaConvertViewModel ConvertModel { get; private set; }
     public List<Chapter> OrgChapters { get; private set; } = new();
     public string? OutputFilePath { get; private set; }
-    public ReactiveCommand DiscardSessionAndExitEditorCommand { get; } = new();
+    public ReactiveCommand ExitEditorCommand { get; } = new();
     public ReactiveCommand HelpCommand { get; } = new ReactiveCommand();
     public EditorKeyCommand KeyCommandManager { get; }
 
@@ -204,7 +206,7 @@ public class EditorWindowViewModel : IItemService {
             if (r?.Result == true) {
                 Logger.Info(r.ToString()!);
                 if (await MediaInfoDialog.ShowConvertResultAsync(_dialogService, "Saved", r, $"Video saved to:\n{outputFilePath}")) {
-                    DiscardSessionAndExitEditorCommand.Execute();
+                    ExitEditorCommand.Execute();
                 }
             }
         }
@@ -233,5 +235,36 @@ public class EditorWindowViewModel : IItemService {
         //        await MediaInfoDialog.ShowAsync(_dialogService, "Media Analysis", analysis);
         //    }
         //}
+    }
+
+
+    public async Task<bool> ConfirmCloseAsync(bool preferKeepSession) {
+        if (_session == null) {
+            return true;
+        }
+        var result = await EditorWindowDispositionDialog.ShowAsync(_dialogService, _sessionStore, _session, preferKeepSession);
+        if (!result.HasValue) return false;
+        switch (result.Value.result) {
+            case EditorWindowDispositionDialog.DialogResult.OpenNext:
+                CloseSession(keep: false);
+                return !await OpenSession(result.Value.sessions);   // OpenSession が成功したら、EditorWindowを閉じないので false を返す
+            case EditorWindowDispositionDialog.DialogResult.Close_EndSession:
+                CloseSession(keep: false);
+                return true;    // EditorWindowを閉じる
+            default:
+            case EditorWindowDispositionDialog.DialogResult.Close_KeepSession:
+                CloseSession(keep: true);
+                return true;    // EditorWindowを閉じる
+        }
+    }
+
+    private async Task<bool> OpenSession(EditSession? session) {
+        if (session == null || !session.IsValid) return false;
+        IEditorItem? item = session.SourceKind == EditSourceKind.File
+            ? await FileMediaItem.FromPath(session.FilePath)
+            : CacheMediaItem.Create(session.FilePath, session.Item, session.SourceKind);
+        if (item == null) return false;
+        SetTargetItem(item, null, session);
+        return true;
     }
 }

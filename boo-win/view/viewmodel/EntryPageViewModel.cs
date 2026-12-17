@@ -209,13 +209,13 @@ public class EntryPageViewModel {
         }
     }
 
-    /// <summary>
-    /// 編集中セッションの一覧を表示し、選択されたセッションを EditorWindow で開く
-    /// </summary>
-    public async Task ShowEditSessionsAsync(bool onlyIfAny) {
-        var sessions = await EditSessionListDialog.ShowAsync(_dialogService, _sessionStore, onlyIfAny);
-        await OpenSessionsAsync(sessions);
-    }
+    ///// <summary>
+    ///// 編集中セッションの一覧を表示し、選択されたセッションを EditorWindow で開く
+    ///// </summary>
+    //public async Task ShowEditSessionsAsync(bool onlyIfAny) {
+    //    var sessions = await EditSessionListDialog.ShowAsync(_dialogService, _sessionStore, onlyIfAny);
+    //    await OpenSessionsAsync(sessions);
+    //}
 
     private async Task OpenSessionsAsync(IEnumerable<EditSession> sessions) {
         var failed = new List<string>();
@@ -317,7 +317,7 @@ public class EntryPageViewModel {
             if (item == null) break;   // キャンセル or エラー
             _sessionStore.Save(EditSession.FromItem(item));
         }
-        await ShowEditSessionsAsync(onlyIfAny: true);
+        //await ShowEditSessionsAsync(onlyIfAny: true);
     }
 
     private static string GooglePhotoSessionId(GooglePhotosPickerService.PickedMediaItem picked) {
