@@ -206,7 +206,7 @@ namespace BooWin {
         private async void HandleActivation(AppActivationArguments args, bool isLaunch) {
             var paths = GetFilePaths(args, isLaunch);
             if (paths.Count > 0) {
-                await OpenMediaFilesAsync(paths);
+                await RegisterToEditSessionStore(paths);
                 return;
             }
             ShowMainWindow();
@@ -222,10 +222,10 @@ namespace BooWin {
         }
 
         /// <summary>
-        /// 動画ファイルを編集用に開く。
-        /// １件なら EditorWindow を開き、２件以上なら編集中セッションとして登録して MainWindow の選択ダイアログを表示する。
+        /// pathsを編集中セッションとして登録する。
+        /// pathsが１件だけならEditorWindowを開く。
         /// </summary>
-        public static async Task OpenMediaFilesAsync(IList<string> paths) {
+        public static async Task RegisterToEditSessionStore(IList<string> paths) {
             //if (paths.Count == 1) {
             //    var item = await FileMediaItem.FromPath(paths[0]);
             //    if (item != null) {

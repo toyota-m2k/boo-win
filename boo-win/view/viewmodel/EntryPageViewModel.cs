@@ -189,7 +189,7 @@ public class EntryPageViewModel {
             //    return;
             //}
             //App.OpenEditorWindow(item);
-            await App.OpenMediaFilesAsync(new List<string>{ path });
+            await App.RegisterToEditSessionStore(new List<string>{ path });
         }
     }
 

@@ -85,7 +85,7 @@ public sealed partial class MainWindow : Window {
             await App.GetService<IDialogService>().ShowMessage("Open in Editor", "No supported media file was dropped.");
             return;
         }
-        await App.OpenMediaFilesAsync(paths);
+        await App.RegisterToEditSessionStore(paths);
     }
 
     #endregion
