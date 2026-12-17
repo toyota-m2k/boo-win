@@ -16,38 +16,36 @@
         x:Name="FocusCatcher"
         Background="Transparent"
         >
-        <Grid 
-        x:Name="EditorRoot"
-        >
+        <Grid x:Name="EditorRoot">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <parts:PlayerView 
-            Grid.Column="0" 
-            ViewModel="{x:Bind ViewModel.PlayerModel, Mode=OneTime}"/>
+                Grid.Column="0" 
+                ViewModel="{x:Bind ViewModel.PlayerModel, Mode=OneTime}"/>
             <Button 
-            Grid.Column="0"
-            Grid.ColumnSpan="2"
-            Margin="0,12,12,0" Padding="10,8" CornerRadius="8" ToolTipService.ToolTip="Show editor panel"
-            VerticalAlignment="Top" HorizontalAlignment="Right"
-            Command="{x:Bind ViewModel.ConvertModel.ShowEditorPanelCommand, Mode=OneTime}"
-            Visibility="{x:Bind ViewModel.ConvertModel.ShowEditorPanel.Value, Mode=OneWay, Converter={StaticResource NegBoolVisibilityConverter}}"
-            >
+                Grid.Column="0"
+                Grid.ColumnSpan="2"
+                Margin="0,12,12,0" Padding="10,8" CornerRadius="8" ToolTipService.ToolTip="Show editor panel"
+                VerticalAlignment="Top" HorizontalAlignment="Right"
+                Command="{x:Bind ViewModel.ConvertModel.ShowEditorPanelCommand, Mode=OneTime}"
+                Visibility="{x:Bind ViewModel.ConvertModel.ShowEditorPanel.Value, Mode=OneWay, Converter={StaticResource NegBoolVisibilityConverter}}"
+                >
                 <StackPanel Orientation="Horizontal" Spacing="6">
                     <FontIcon Glyph="&#xE70F;" FontSize="14"/>
                     <TextBlock Text="Edit"/>
                 </StackPanel>
             </Button>
             <parts:EditorPanel 
-            Grid.Column="1" 
-            Width="300"
-            BorderThickness="1,0,0,0"
-            BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
-            Background="{ThemeResource LayerFillColorDefaultBrush}"
-            ViewModel="{x:Bind ViewModel, Mode=OneTime}"
-            Visibility="{x:Bind ViewModel.ConvertModel.ShowEditorPanel.Value, Mode=OneWay}"
-            />
+                Grid.Column="1" 
+                Width="300"
+                BorderThickness="1,0,0,0"
+                BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+                Background="{ThemeResource LayerFillColorDefaultBrush}"
+                ViewModel="{x:Bind ViewModel, Mode=OneTime}"
+                Visibility="{x:Bind ViewModel.ConvertModel.ShowEditorPanel.Value, Mode=OneWay}"
+                />
         </Grid>
     </UserControl>
 </Page>

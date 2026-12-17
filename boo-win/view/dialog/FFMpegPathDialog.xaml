@@ -15,16 +15,19 @@
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
-            <TextBox Grid.Column="0"
-                     PlaceholderText="ffmpeg.exe"
-                     Text="{x:Bind FFMpegPath.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                     IsEnabled="{x:Bind IsNotUsePathEnv(UsePathEnv.Value), Mode=OneWay}"/>
-            <Button Grid.Column="1"
-                    Content="Browse..."
-                    Click="OnBrowseClick"
-                    IsEnabled="{x:Bind IsNotUsePathEnv(UsePathEnv.Value), Mode=OneWay}"/>
+            <TextBox 
+				Grid.Column="0"
+                PlaceholderText="ffmpeg.exe"
+                Text="{x:Bind FFMpegPath.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                IsEnabled="{x:Bind IsNotUsePathEnv(UsePathEnv.Value), Mode=OneWay}"/>
+            <Button 
+				Grid.Column="1"
+                Content="Browse..."
+                Click="OnBrowseClick"
+                IsEnabled="{x:Bind IsNotUsePathEnv(UsePathEnv.Value), Mode=OneWay}"/>
         </Grid>
-        <CheckBox Content="Use PATH environment variable"
-                  IsChecked="{x:Bind UsePathEnv.Value, Mode=TwoWay}"/>
+        <CheckBox 
+			Content="Use PATH environment variable"
+            IsChecked="{x:Bind UsePathEnv.Value, Mode=TwoWay}"/>
     </StackPanel>
 </ContentDialog>
