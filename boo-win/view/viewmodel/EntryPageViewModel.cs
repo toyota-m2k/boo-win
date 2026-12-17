@@ -183,12 +183,13 @@ public class EntryPageViewModel {
             .SetIdentifier("OpenFileToEdit")
             .PickAsync();
         if (path != null) {
-            var item = await FileMediaItem.FromPath(path);
-            if (item == null) {
-                await _dialogService.ShowMessage("Error", "Failed to open file.");
-                return;
-            }
-            App.OpenEditorWindow(item);
+            //var item = await FileMediaItem.FromPath(path);
+            //if (item == null) {
+            //    await _dialogService.ShowMessage("Error", "Failed to open file.");
+            //    return;
+            //}
+            //App.OpenEditorWindow(item);
+            await App.OpenMediaFilesAsync(new List<string>{ path });
         }
     }
 
@@ -281,32 +282,33 @@ public class EntryPageViewModel {
             return;
         }
 
-        if (videos.Count == 1) {
-            var picked = videos[0];
-            var hash = GooglePhotoSessionId(picked);
-            // 編集中セッションがあれば、ダウンロードせずに復元する
-            var opened = App.FindEditorWindow(hash);
-            if (opened != null) {
-                opened.Activate();
-                return;
-            }
-            var session = _sessionStore.Find(hash);
-            if (session != null && session.IsValid) {
-                IsBusy.Value = true;
-                try {
-                    await App.OpenEditorSession(session);
-                } finally {
-                    IsBusy.Value = false;
-                }
-                return;
-            }
-            var item = await DownloadGooglePhotoAsync(service, picked);
-            if (item != null) {
-                App.OpenEditorWindow(item);
-            }
-            return;
-        }
+        //if (videos.Count == 1) {
+        //    var picked = videos[0];
+        //    var hash = GooglePhotoSessionId(picked);
+        //    // 編集中セッションがあれば、ダウンロードせずに復元する
+        //    var opened = App.FindEditorWindow(hash);
+        //    if (opened != null) {
+        //        opened.Activate();
+        //        return;
+        //    }
+        //    var session = _sessionStore.Find(hash);
+        //    if (session != null && session.IsValid) {
+        //        IsBusy.Value = true;
+        //        try {
+        //            await App.OpenEditorSession(session);
+        //        } finally {
+        //            IsBusy.Value = false;
+        //        }
+        //        return;
+        //    }
+        //    var item = await DownloadGooglePhotoAsync(service, picked);
+        //    if (item != null) {
+        //        App.OpenEditorWindow(item);
+        //    }
+        //    return;
+        //}
 
+        IEditorItem? single = null;
         // 複数選択：すべてダウンロードして編集中リストに登録し、一覧から１件ずつ編集する
         foreach (var picked in videos) {
             var hash = GooglePhotoSessionId(picked);
@@ -316,6 +318,10 @@ public class EntryPageViewModel {
             var item = await DownloadGooglePhotoAsync(service, picked);
             if (item == null) break;   // キャンセル or エラー
             _sessionStore.Save(EditSession.FromItem(item));
+            single = item;
+        }
+        if (videos.Count==1 && single!=null) {
+            App.OpenEditorWindow(single);
         }
         //await ShowEditSessionsAsync(onlyIfAny: true);
     }

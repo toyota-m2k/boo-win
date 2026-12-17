@@ -226,16 +226,17 @@ namespace BooWin {
         /// １件なら EditorWindow を開き、２件以上なら編集中セッションとして登録して MainWindow の選択ダイアログを表示する。
         /// </summary>
         public static async Task OpenMediaFilesAsync(IList<string> paths) {
-            if (paths.Count == 1) {
-                var item = await FileMediaItem.FromPath(paths[0]);
-                if (item != null) {
-                    OpenEditorWindow(item);
-                }
-                else {
-                    Logger.Error($"cannot open: {paths[0]}");
-                }
-                return;
-            }
+            //if (paths.Count == 1) {
+            //    var item = await FileMediaItem.FromPath(paths[0]);
+            //    if (item != null) {
+            //        OpenEditorWindow(item);
+            //    }
+            //    else {
+            //        Logger.Error($"cannot open: {paths[0]}");
+            //    }
+            //    return;
+            //}
+            FileMediaItem? single = null;
             var store = GetService<IEditSessionStore>();
             foreach (var path in paths) {
                 var item = await FileMediaItem.FromPath(path);
@@ -247,6 +248,11 @@ namespace BooWin {
                 if (store.Find(item.SessionId)?.IsValid != true) {
                     store.Save(EditSession.FromItem(item));
                 }
+                single = item;
+            }
+
+            if (paths.Count==1 && single!=null) {
+                OpenEditorWindow(single);
             }
             //var app = (App)Current;
             //var created = app._window == null;
