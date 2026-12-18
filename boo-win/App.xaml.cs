@@ -63,25 +63,25 @@ public partial class App : Application {
 
     #region EditorWindow
 
-    /// <summary>
-    /// 動画編集ウィンドウを開く（複数起動可）
-    /// </summary>
-    public static EditorWindow OpenEditorWindow(IEditorItem item, List<Chapter>? chapters = null, string? host = null) {
-        var opened = FindEditorWindow(item.SessionId);
-        if (opened != null) {
-            opened.Activate();
-            return opened;
-        }
-        // 編集中セッションがあれば復元する
-        var session = GetService<IEditSessionStore>().Find(item.SessionId);
-        if (session != null && !session.IsValid) {
-            session = null;
-        }
-        var window = new EditorWindow(item, chapters, session, host);
-        RegisterWindow(window);
-        window.Activate();
-        return window;
-    }
+    ///// <summary>
+    ///// 動画編集ウィンドウを開く（複数起動可）
+    ///// </summary>
+    //public static EditorWindow OpenEditorWindow(IEditorItem item, List<Chapter>? chapters = null, string? host = null) {
+    //    var opened = FindEditorWindow(item.SessionId);
+    //    if (opened != null) {
+    //        opened.Activate();
+    //        return opened;
+    //    }
+    //    // 編集中セッションがあれば復元する
+    //    var session = GetService<IEditSessionStore>().Find(item.SessionId);
+    //    if (session != null && !session.IsValid) {
+    //        session = null;
+    //    }
+    //    var window = new EditorWindow(item, chapters, session, host);
+    //    RegisterWindow(window);
+    //    window.Activate();
+    //    return window;
+    //}
 
     /// <summary>
     /// 編集中セッションから動画編集ウィンドウを開く
@@ -98,7 +98,7 @@ public partial class App : Application {
             : CacheMediaItem.Create(session.FilePath, session.Item, session.SourceKind);
         if (item == null) return false;
 
-        var window = new EditorWindow(item, null, session);
+        var window = new EditorWindow(item, session);
         RegisterWindow(window);
         window.Activate();
         return true;
@@ -119,7 +119,7 @@ public partial class App : Application {
         //    }
         //    return;
         //}
-        FileMediaItem? single = null;
+        EditSession? single = null;
         var store = GetService<IEditSessionStore>();
         foreach (var path in paths) {
             var item = await FileMediaItem.FromPath(path);
@@ -127,15 +127,17 @@ public partial class App : Application {
                 Logger.Error($"cannot open: {path}");
                 continue;
             }
-            // 有効な既存セッション（編集途中）があれば、それを残す
-            if (store.Find(item.SessionId)?.IsValid != true) {
-                store.Save(EditSession.FromItem(item));
+            var session = store.Find(item.SessionId);
+            if (session?.IsValid != true) {
+                // 有効な既存セッション（編集途中）がなければ追加する
+                session = EditSession.FromItem(item);
+                store.Save(session);
             }
-            single = item;
+            single = session;
         }
 
         if (paths.Count == 1 && single != null) {
-            OpenEditorWindow(single);
+            await OpenEditorSession(single);
         }
         //var app = (App)Current;
         //var created = app._window == null;

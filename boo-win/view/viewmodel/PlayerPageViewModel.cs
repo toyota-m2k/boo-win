@@ -342,8 +342,10 @@ public class PlayerPageViewModel
             (token, progress) => _clientService.DownloadItemAsync(item, path, token, progress));
         if (result) {
             var cache = CacheMediaItem.Create(path, item, EditSourceKind.Boo);
-            _sessionStore.Save(EditSession.FromItem(cache, host.Address));
-            App.OpenEditorWindow(cache, chapters, host.Address);
+            session = EditSession.FromItem(cache, host.Address, chapters);
+            _sessionStore.Save(session);
+            // App.OpenEditorWindow(cache, chapters, host.Address);
+            await App.OpenEditorSession(session);
         }
     }
     #endregion

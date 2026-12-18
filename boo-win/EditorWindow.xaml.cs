@@ -29,7 +29,7 @@ public sealed partial class EditorWindow : Window {
     /// </summary>
     public EditorWindowViewModel ViewModel;
 
-    public EditorWindow(IEditorItem item, List<Chapter>? chapters, EditSession? session = null, string? host = null) {
+    public EditorWindow(IEditorItem item, EditSession session) {
         _scope = App.CreateWindowScope();
         ViewModel = GetService<EditorWindowViewModel>();
         InitializeComponent();
@@ -40,7 +40,7 @@ public sealed partial class EditorWindow : Window {
         ViewModel.WindowTitle.Subscribe(title => {
             this.Title = title;
         });
-        ViewModel.SetTargetItem(item, chapters, session, host);
+        ViewModel.SetTargetItem(item, session);
         ViewModel.ExitEditorCommand.Subscribe(ExitEditor);
     }
 

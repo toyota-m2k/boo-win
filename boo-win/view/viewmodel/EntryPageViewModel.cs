@@ -300,7 +300,7 @@ public class EntryPageViewModel {
             return;
         }
 
-        IEditorItem? single = null;
+        EditSession? single = null;
         // 複数選択：すべてダウンロードして編集中リストに登録し、一覧から１件ずつ編集する
         foreach (var picked in videos) {
             var hash = GooglePhotoSessionId(picked);
@@ -309,11 +309,12 @@ public class EntryPageViewModel {
             if (session != null && session.IsValid) continue;
             var item = await DownloadGooglePhotoAsync(service, picked);
             if (item == null) break;   // キャンセル or エラー
-            _sessionStore.Save(EditSession.FromItem(item));
-            single = item;
+            session = EditSession.FromItem(item);
+            _sessionStore.Save(session);
+            single = session;
         }
         if (videos.Count==1 && single!=null) {
-            App.OpenEditorWindow(single);
+            await App.OpenEditorSession(single);
         }
     }
 

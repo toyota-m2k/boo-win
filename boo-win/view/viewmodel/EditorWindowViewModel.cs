@@ -26,10 +26,10 @@ public class EditorWindowViewModel : IItemService {
     
     #endregion
 
-    private string? _host;      // 未使用: boo-protocol 経由で取得した動画をセッションに保存する際に使用する。--> すべてがSessionベースになったら不要になるはず。
-    private List<Chapter>? _initialChapters;    // 
+    // private string? _host;      // 未使用: boo-protocol 経由で取得した動画をセッションに保存する際に使用する。--> すべてがSessionベースになったら不要になるはず。
+    //private List<Chapter>? _initialChapters;    // 
     private IDisposable? _autoSaveSubscription; // SetTargetItem での Subscirbe を解除するため
-    private bool _sessionClosed = false;        // Windowが閉じられた後に SaveSession() が呼ばれるのを防ぐためのフラグ
+    //private bool _sessionClosed = false;        // Windowが閉じられた後に SaveSession() が呼ばれるのを防ぐためのフラグ
 
     //  編集セッションが保存されているか
     public bool HasSession => _session != null;     // すべてセッションベースになったら不要のはず
@@ -39,7 +39,7 @@ public class EditorWindowViewModel : IItemService {
     public ReadOnlyReactivePropertySlim<string> WindowTitle { get; }
     public PlayerViewModel PlayerModel { get; private set; }
     public MediaConvertViewModel ConvertModel { get; private set; }
-    public List<Chapter> OrgChapters { get; private set; } = new();
+    //public List<Chapter> OrgChapters { get; private set; } = new();
     //public string? OutputFilePath { get; private set; }
     public ReactiveCommand ExitEditorCommand { get; } = new();
     public ReactiveCommand HelpCommand { get; } = new ReactiveCommand();
@@ -72,12 +72,12 @@ public class EditorWindowViewModel : IItemService {
         KeyCommandManager = new EditorKeyCommand(this);
     }
 
-    public void SetTargetItem(IEditorItem item, List<Chapter>? initialChapters, EditSession? session = null, string? host = null) {
+    public void SetTargetItem(IEditorItem item, EditSession session) {
         TargetItem.Value = item;
         _session = session;
-        _host = session?.Host ?? host;
-        OrgChapters = session?.OrgChapters ?? initialChapters ?? new List<Chapter>();
-        _initialChapters = session?.Chapters ?? OrgChapters;
+        // _host = session?.Host ?? host;
+        //OrgChapters = session?.OrgChapters ?? initialChapters ?? new List<Chapter>();
+        //_initialChapters = session?.Chapters ?? OrgChapters;
         if (session?.Convert != null) {
             ConvertModel.ApplySettings(session.Convert);
         }
@@ -90,15 +90,11 @@ public class EditorWindowViewModel : IItemService {
             .Subscribe(_ => AutoSaveSession());
     }
 
-    public Task<List<Chapter>> LoadChapterAsync(IMediaItem item) {
-        return Task.FromResult(_initialChapters ?? OrgChapters);
-    }
-
     #region Edit Session
 
     private void AutoSaveSession() {
-        if (_sessionClosed) return;
-        if (!PlayerModel.ChapterModel.IsDirty && _session == null) return;
+        //if (_session==null) return;
+        if (_session == null || !PlayerModel.ChapterModel.IsDirty) return;
         SaveSession();
     }
 
@@ -108,13 +104,14 @@ public class EditorWindowViewModel : IItemService {
     public void SaveSession() {
         if (TargetItem.Value is not IEditorItem item) return;
         lock (this) {
-            if (_sessionClosed) return;
-            var session = _session ?? EditSession.FromItem(item, _host);
-            session.OrgChapters = OrgChapters;
+            //if (_sessionClosed) return;
+            var session = _session; // ?? EditSession.FromItem(item, _host);
+            if (session == null) return;
+            //session.OrgChapters = OrgChapters;
             session.Chapters = PlayerModel.ChapterModel.ChapterList.Value.ToList();
             session.Convert = ConvertModel.ToSettings();
             _sessionStore.Save(session);
-            _session = session;
+            //_session = session;
         }
     }
 
@@ -128,16 +125,28 @@ public class EditorWindowViewModel : IItemService {
             SaveSession();
         }
         lock (this) {
-            _sessionClosed = true;
+            //_sessionClosed = true;
             if (!keep && TargetItem.Value is IEditorItem item) {
                 _sessionStore.DiscardItem(item);
-                _session = null;
             }
+            _session = null;
         }
     }
 
     #endregion
 
+    #region IItemService implementation
+
+    /**
+     * Chapter情報は、EditSession が保持している
+     */
+    public Task<List<Chapter>> LoadChapterAsync(IMediaItem item) {
+        return Task.FromResult(_session?.Chapters ?? new List<Chapter>());
+    }
+
+    /**
+     * PlayerViewModel から、SetSource() のタイミングで呼ばれるが、Editorの場合は、自力でセッションとして保存するので、ここでは何もしない。
+     */
     public Task<bool> SaveChapterAsync(IMediaItem item, List<Chapter> chapters) {
         return Task.FromResult(true);
     }
@@ -150,6 +159,9 @@ public class EditorWindowViewModel : IItemService {
             return null;
         }
     }
+
+    #endregion
+
 
     /**
      * （デフォルト1秒）未満のゴミクズ範囲を除外する
@@ -240,7 +252,6 @@ public class EditorWindowViewModel : IItemService {
         }
     }
 
-
     public async Task<bool> ConfirmCloseAsync(bool preferKeepSession) {
         if (_session == null) {
             return true;
@@ -267,7 +278,7 @@ public class EditorWindowViewModel : IItemService {
             ? await FileMediaItem.FromPath(session.FilePath)
             : CacheMediaItem.Create(session.FilePath, session.Item, session.SourceKind);
         if (item == null) return false;
-        SetTargetItem(item, null, session);
+        SetTargetItem(item, session);
         return true;
     }
 }
