@@ -14,7 +14,9 @@ using Windows.Media.Playback;
 namespace BooWin.view.viewmodel;
 
 public class PlayerViewModel {
+    #region Companion
     private UtLog Logger = new UtLog("PlayerViewModel");
+    #endregion
 
     #region DI
 
@@ -24,11 +26,6 @@ public class PlayerViewModel {
     public ISettingsService _settingsService;
 
     #endregion
-
-    public SynchronizationContext UIContext => _pageService.UIContext;
-    public ReactiveProperty<bool> AutoPlay = new(true);
-
-
 
     #region Chapters
 
@@ -66,6 +63,7 @@ public class PlayerViewModel {
     //public ReactiveProperty<double> SliderPosition { get; } = new(0.0);     // PlayerSliderのPosition
     public ReadOnlyReactiveProperty<string> PositionString { get; }
     public ReadOnlyReactiveProperty<string> DurationString { get; }
+    public ReactiveProperty<bool> AutoPlay = new(true);
 
     /**
      * VideoPlayerの状態
@@ -112,6 +110,7 @@ public class PlayerViewModel {
 
     #region Show/Hide Control Panel
 
+    public SynchronizationContext UIContext => _pageService.UIContext;
     // ピン止め有効・無効
     public ReactiveProperty<bool> ControlPanelPinned { get; } = new(false);
     
@@ -325,7 +324,6 @@ public class PlayerViewModel {
     }
     #endregion
 
-
     #region for Key Command
 
     public void TogglePlay() {
@@ -376,7 +374,7 @@ public class PlayerViewModel {
 
     #endregion
 
-    #region // Cutting Range by Chapter
+    #region Cutting Range by Chapter
 
     private long mCuttingStartPosition = -1L;
     private IDisposable? mCuttingObserver = null;
