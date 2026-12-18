@@ -28,7 +28,7 @@ public class EditorWindowViewModel : IItemService {
 
     // private string? _host;      // 未使用: boo-protocol 経由で取得した動画をセッションに保存する際に使用する。--> すべてがSessionベースになったら不要になるはず。
     //private List<Chapter>? _initialChapters;    // 
-    private IDisposable? _autoSaveSubscription; // SetTargetItem での Subscirbe を解除するため
+    //private IDisposable? _autoSaveSubscription; // SetTargetItem での Subscirbe を解除するため
     //private bool _sessionClosed = false;        // Windowが閉じられた後に SaveSession() が呼ばれるのを防ぐためのフラグ
 
     //  編集セッションが保存されているか
@@ -82,21 +82,21 @@ public class EditorWindowViewModel : IItemService {
             ConvertModel.ApplySettings(session.Convert);
         }
         PlayerModel.SetSource(item);
-        _autoSaveSubscription?.Dispose();
-        _autoSaveSubscription = Observable.Merge(
-                PlayerModel.ChapterModel.ChapterList.Select(_ => System.Reactive.Unit.Default),
-                ConvertModel.SettingsChanged)
-            .Throttle(TimeSpan.FromSeconds(1))
-            .Subscribe(_ => AutoSaveSession());
+        //_autoSaveSubscription?.Dispose();
+        //_autoSaveSubscription = Observable.Merge(
+        //        PlayerModel.ChapterModel.ChapterList.Select(_ => System.Reactive.Unit.Default),
+        //        ConvertModel.SettingsChanged)
+        //    .Throttle(TimeSpan.FromSeconds(1))
+        //    .Subscribe(_ => AutoSaveSession());
     }
 
     #region Edit Session
 
-    private void AutoSaveSession() {
-        //if (_session==null) return;
-        if (_session == null || !PlayerModel.ChapterModel.IsDirty) return;
-        SaveSession();
-    }
+    //private void AutoSaveSession() {
+    //    //if (_session==null) return;
+    //    if (_session == null || !PlayerModel.ChapterModel.IsDirty) return;
+    //    SaveSession();
+    //}
 
     /// <summary>
     /// 現在の編集状態をセッションファイルに保存する
@@ -119,8 +119,8 @@ public class EditorWindowViewModel : IItemService {
     /// ウィンドウを閉じるときに呼ぶ。keep=true ならセッションを残し、false ならセッションとキャッシュを破棄する。
     /// </summary>
     public void CloseSession(bool keep) {
-        _autoSaveSubscription?.Dispose();
-        _autoSaveSubscription = null;
+        //_autoSaveSubscription?.Dispose();
+        //_autoSaveSubscription = null;
         if (keep) {
             SaveSession();
         }
