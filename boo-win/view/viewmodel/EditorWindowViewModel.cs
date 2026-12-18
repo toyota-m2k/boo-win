@@ -12,27 +12,27 @@ using System.IO;
 using System.Linq;
 using System.Reactive.Linq;
 using System.Threading.Tasks;
-using static BooWin.view.dialog.EditorWindowDispositionDialog;
-using static System.Collections.Specialized.BitVector32;
 
 namespace BooWin.view.viewmodel;
 
 public class EditorWindowViewModel : IItemService {
+    #region Dependencies
     private readonly UtLog Logger = new UtLog("EditorWindowViewModel");
     private IDialogService _dialogService;
     private IPageService _pageService;
     private ISettingsService _settingsService;
     private IEditSessionStore _sessionStore;
     private EditSession? _session;
-    private string? _host;
-    private List<Chapter>? _initialChapters;
-    private IDisposable? _autoSaveSubscription;
-    private bool _sessionClosed = false;
+    
+    #endregion
 
-    /// <summary>
-    /// 編集セッションが保存されているか
-    /// </summary>
-    public bool HasSession => _session != null;
+    private string? _host;      // 未使用: boo-protocol 経由で取得した動画をセッションに保存する際に使用する。--> すべてがSessionベースになったら不要になるはず。
+    private List<Chapter>? _initialChapters;    // 
+    private IDisposable? _autoSaveSubscription; // SetTargetItem での Subscirbe を解除するため
+    private bool _sessionClosed = false;        // Windowが閉じられた後に SaveSession() が呼ばれるのを防ぐためのフラグ
+
+    //  編集セッションが保存されているか
+    public bool HasSession => _session != null;     // すべてセッションベースになったら不要のはず
 
 
     public ReactivePropertySlim<IEditorItem?> TargetItem { get; } = new ReactivePropertySlim<IEditorItem?>();
@@ -238,14 +238,6 @@ public class EditorWindowViewModel : IItemService {
         if (ConvertModel.Analysis.Value!=null) {
             await MediaInfoDialog.ShowAnalysisAsync(_dialogService, "Media Analysis", ConvertModel.Analysis.Value);
         }
-
-        //if (TargetItem.Value is IEditorItem item) {
-        //    var processor = new MediaProcessor(ConvertModel.UseFFMpeg.Value);
-        //    var analysis = await processor.AnalyzeAsync(item.FilePath);
-        //    if (analysis != null) {
-        //        await MediaInfoDialog.ShowAsync(_dialogService, "Media Analysis", analysis);
-        //    }
-        //}
     }
 
 

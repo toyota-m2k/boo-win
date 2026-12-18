@@ -26,6 +26,7 @@ public class PlayerPageViewModel
     private readonly IClientService _clientService;
     private readonly IPageService _pageService;
     private readonly IDialogService _dialogService;
+    private readonly IEditSessionStore _sessionStore;
     #endregion
 
     #region Internal ViewModels
@@ -99,12 +100,14 @@ public class PlayerPageViewModel
         ISettingsService settingsService, 
         IClientService clientService,
         IPageService pageService,
-        IDialogService dialogService) {
+        IDialogService dialogService,
+        IEditSessionStore sessionStore) {
         _appConfigService = appConfigService;
         _settingsService = settingsService;
         _clientService = clientService;
         _pageService = pageService;
         _dialogService = dialogService;
+        _sessionStore = sessionStore;
 
         PlayerModel = new PlayerViewModel(_clientService, _dialogService, _pageService, _settingsService, forEditor: false);
         PhotoViewerModel = new PhotoViewerViewModel(_clientService, _settingsService);
@@ -196,9 +199,34 @@ public class PlayerPageViewModel
             SelectedItem.Value = list[index - 1];
         }
     }
+
+    /**
+     * ItemProperties (Category/Mark/Rating/Chapters) が変化したときに、サーバーに変更を反映する。
+     */
+    private void OnUpdateItemProperties(ItemPropertyViewModel.IChanges changes) {
+        Task.Run(async () => {
+            try {
+                // サーバーを更新
+                var result = await _clientService.UpdateItemPropertiesAsync(changes.Item.Id, changes.Category, changes.Rating, changes.Mark, changes.Name, changes.Label);
+                if (result) {
+                    // MediaItemを更新
+                    changes.ApplyChanges();
+                    // ToDo: mark/category/ratingをリスト上に表示するなら、ItemList をObservableCollectionに変換して、変更を反映する 
+                }
+                else {
+                    await _dialogService.ShowMessage("Server Error", "Failed to update item properties.");
+                }
+            }
+            catch (Exception ex) {
+                Logger.Error(ex);
+                await _dialogService.ShowMessage("Exception", "Failed to update item properties.");
+            }
+        });
+    }
+
     #endregion
 
-    #region Methods
+    #region Load / Save
 
     /**
      * EntryPageからPlayerPageに遷移してきたとき（＝PeerHostが切り替わったとき）に、ビューモデルの状態を初期化する。
@@ -235,28 +263,6 @@ public class PlayerPageViewModel
 
         SlideShow.Value = additionals.SlideShow.Enabled;
         SlideShowInterval.Value = additionals.SlideShow.Interval;
-
-        //FilterModel.CategoryLabel.Value = _clientService.Capability.CategoryLabel;
-        //FilterModel.CategoryList.Value = [BuiltInCategory.All, .. _clientService.CategorySupport.Categories, BuiltInCategory.Unspecified];
-        //FilterModel.SelectedCategory.Value = FilterModel.CategoryList.Value[0];
-
-        //var lastItemId = currentHost.LastPlayingId;
-        //if (lastItemId!=null) {
-        //    ReservePlayingItem(lastItemId, currentHost.LastPlayingPosition);
-        //}
-
-
-
-        //_pageService.DispatcherQueue?.TryEnqueue(() => {
-        //    var lastPlayingId = currentHost.LastPlayingId;
-        //    if (lastPlayingId != null) {
-        //        var item = ItemList.Value.Find(it => it.Id == lastPlayingId);
-        //        if (item != null) {
-        //            PlayerModel.LastPlayingPosition = currentHost.LastPlayingPosition;
-        //            SelectedItem.Value = item;
-        //        }
-        //    }
-        //});
         return true;
     }
 
@@ -305,31 +311,15 @@ public class PlayerPageViewModel
         _settingsService.SaveAdditionals();
     }
 
-    /**
-     * ItemProperties (Category/Mark/Rating/Chapters) が変化したときに、サーバーに変更を反映する。
-     */
-    private void OnUpdateItemProperties(ItemPropertyViewModel.IChanges changes) {
-        Task.Run(async () => {
-            try {
-                // サーバーを更新
-                var result = await _clientService.UpdateItemPropertiesAsync(changes.Item.Id, changes.Category, changes.Rating, changes.Mark, changes.Name, changes.Label);
-                if (result) {
-                    // MediaItemを更新
-                    changes.ApplyChanges();
-                    // ToDo: mark/category/ratingをリスト上に表示するなら、ItemList をObservableCollectionに変換して、変更を反映する 
-                }
-                else {
-                    await _dialogService.ShowMessage("Server Error", "Failed to update item properties.");
-                }
-            }
-            catch (Exception ex) {
-                Logger.Error(ex);
-                await _dialogService.ShowMessage("Exception", "Failed to update item properties.");
-            }
-        });
-    }
     #endregion
 
+    #region Edit
+
+    /**
+     * IMediaItem （再生中の動画など）を編集画面で開く。
+     * 現在未使用
+     * 将来、boo-protocol 的に、ソース動画の編集・更新をサポートするとき用。
+     */
     public async void OpenEditorWindow(IMediaItem item) {
         var host = _clientService.CurrentHost;
         var hash = HashBuilder.MD5.Append(host.Address).Build().AsHexString;
@@ -351,7 +341,10 @@ public class PlayerPageViewModel
         var result = await DownloadProgressDialog.ShowAsync(_dialogService, "Download", item.Name,
             (token, progress) => _clientService.DownloadItemAsync(item, path, token, progress));
         if (result) {
-            App.OpenEditorWindow(CacheMediaItem.Create(path, item, EditSourceKind.Boo), chapters, host.Address);
+            var cache = CacheMediaItem.Create(path, item, EditSourceKind.Boo);
+            _sessionStore.Save(EditSession.FromItem(cache, host.Address));
+            App.OpenEditorWindow(cache, chapters, host.Address);
         }
     }
+    #endregion
 }
