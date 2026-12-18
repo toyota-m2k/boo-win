@@ -150,18 +150,12 @@ public class PlayerViewModel {
     public IReadOnlyReactiveProperty<IMediaItem?> SourceMediaItem => mSourceMediaItem;
     public async void SetSource(IMediaItem? item) {
         SaveChapter(mSourceMediaItem.Value);
+        ChapterModel.Clear(null);
 
         PlayerPosition.Value = 0;
         PlayerState.Value = MediaPlayerState.NONE;
-        //MediaEnded.Value = false;
         MediaError.Value = false;
         mSourceMediaItem.Value = item?.IsAV == true ? item : null;
-        //if (item!=null) {
-        //    var chapters = await _clientService.LoadChapterAsync(item);
-        //    if (item ==mSourceMediaItem.Value) {
-        //        ChapterModel.Clear(chapters);
-        //    }
-        //}
     }
 
     public (string? Id, long Position) ReservedPlayingItemPosition { get; set; } = (null, 0);   // 再生位置復元予約用

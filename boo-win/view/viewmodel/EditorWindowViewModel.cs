@@ -108,7 +108,9 @@ public class EditorWindowViewModel : IItemService {
             var session = _session; // ?? EditSession.FromItem(item, _host);
             if (session == null) return;
             //session.OrgChapters = OrgChapters;
-            session.Chapters = PlayerModel.ChapterModel.ChapterList.Value.ToList();
+            if (PlayerModel.ChapterModel.IsDirty) {
+                session.Chapters = PlayerModel.ChapterModel.ChapterList.Value.ToList();
+            }
             session.Convert = ConvertModel.ToSettings();
             _sessionStore.Save(session);
             //_session = session;
