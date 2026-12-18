@@ -1,10 +1,11 @@
-﻿using Microsoft.UI.Xaml.Data;
-using Microsoft.UI.Xaml;
-using System.Text.RegularExpressions;
-using Microsoft.UI.Xaml.Media;
-using Microsoft.UI;
-using System;
+﻿using BooWin.view.parts;
 using io.github.toyota32k.BooLib.Utils;
+using Microsoft.UI;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Data;
+using Microsoft.UI.Xaml.Media;
+using System;
+using System.Text.RegularExpressions;
 
 namespace BooWin.view;
 
@@ -331,6 +332,16 @@ public class LogLevelToColorConverter : IValueConverter {
 
     public object ConvertBack(object value, Type targetType, object parameter, string language) {
         throw new NotImplementedException();
+    }
+}
+
+public class LogLevelSliderToolTipConverter : IValueConverter {
+    public object Convert(object value, Type targetType, object parameter, string language) {
+        return LogView.LogLevelToText((LogLevel)(int)(double)value);
+    }
+
+    public object ConvertBack(object value, Type targetType, object parameter, string language) {
+        throw new NotSupportedException();
     }
 }
 
