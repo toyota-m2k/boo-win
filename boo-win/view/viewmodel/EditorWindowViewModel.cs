@@ -10,6 +10,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reactive.Concurrency;
 using System.Reactive.Linq;
 using System.Threading.Tasks;
 
@@ -29,6 +30,7 @@ public class EditorWindowViewModel : IItemService {
     // private string? _host;      // 未使用: boo-protocol 経由で取得した動画をセッションに保存する際に使用する。--> すべてがSessionベースになったら不要になるはず。
     //private List<Chapter>? _initialChapters;    // 
     private IDisposable? _autoSaveSubscription; // SetTargetItem での Subscirbe を解除するため
+    private object? _autoSaveToken;
     //private bool _sessionClosed = false;        // Windowが閉じられた後に SaveSession() が呼ばれるのを防ぐためのフラグ
 
     //  編集セッションが保存されているか
@@ -73,45 +75,35 @@ public class EditorWindowViewModel : IItemService {
     }
 
     public void SetTargetItem(IEditorItem item, EditSession session) {
+        _autoSaveToken = null;
+        _autoSaveSubscription?.Dispose();
+        _autoSaveSubscription = null;
         TargetItem.Value = item;
         _session = session;
-        // _host = session?.Host ?? host;
-        //OrgChapters = session?.OrgChapters ?? initialChapters ?? new List<Chapter>();
-        //_initialChapters = session?.Chapters ?? OrgChapters;
-        if (session?.Convert != null) {
+        if (session.Convert != null) {
             ConvertModel.ApplySettings(session.Convert);
         }
         PlayerModel.SetSource(item);
-        _autoSaveSubscription?.Dispose();
-        _autoSaveSubscription = Observable.Merge(
-                PlayerModel.ChapterModel.ChapterList.Select(_ => System.Reactive.Unit.Default),
-                ConvertModel.SettingsChanged)
-            .Throttle(TimeSpan.FromSeconds(1))
-            .Subscribe(_ => AutoSaveSession());
+        var token = new object();
+        _autoSaveToken = token;
+        _autoSaveSubscription = new EditSessionAutoSave(session, PlayerModel.ChapterModel, ConvertModel.SettingsChanged,
+            () => {
+                if (ReferenceEquals(_autoSaveToken, token) && ReferenceEquals(_session, session)) {
+                    SaveSession();
+                }
+            }, DefaultScheduler.Instance, new SynchronizationContextScheduler(_pageService.UIContext));
     }
 
     #region Edit Session
-
-    private void AutoSaveSession() {
-        //if (_session==null) return;
-        if (_session == null || !PlayerModel.ChapterModel.IsDirty) return;
-        SaveSession();
-    }
 
     /// <summary>
     /// 現在の編集状態をセッションファイルに保存する
     /// </summary>
     public void SaveSession() {
-        if (TargetItem.Value is not IEditorItem item) return;
         lock (this) {
-            //if (_sessionClosed) return;
-            var session = _session; // ?? EditSession.FromItem(item, _host);
-            if (session == null) return;
-            //session.OrgChapters = OrgChapters;
-            session.Chapters = PlayerModel.ChapterModel.ChapterList.Value.ToList();
+            if (TargetItem.Value is not IEditorItem || _session is not EditSession session) return;
             session.Convert = ConvertModel.ToSettings();
             _sessionStore.Save(session);
-            //_session = session;
         }
     }
 
@@ -119,13 +111,13 @@ public class EditorWindowViewModel : IItemService {
     /// ウィンドウを閉じるときに呼ぶ。keep=true ならセッションを残し、false ならセッションとキャッシュを破棄する。
     /// </summary>
     public void CloseSession(bool keep) {
+        _autoSaveToken = null;
         _autoSaveSubscription?.Dispose();
         _autoSaveSubscription = null;
         if (keep) {
             SaveSession();
         }
         lock (this) {
-            //_sessionClosed = true;
             if (!keep && TargetItem.Value is IEditorItem item) {
                 _sessionStore.DiscardItem(item);
             }

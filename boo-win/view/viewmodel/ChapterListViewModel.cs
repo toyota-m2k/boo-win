@@ -40,6 +40,7 @@ public class ChapterListViewModel
     public ReadOnlyReactiveProperty<bool> CanRedo { get; }
     public ReactiveCommand UndoCommand { get; } = new();
     public ReactiveCommand RedoCommand { get; } = new();
+    public event Action? Edited;
 
     public ReactiveCommand NextChapterCommand { get; } = new();
     public ReactiveCommand PrevChapterCommand { get; } = new();
@@ -68,7 +69,7 @@ public class ChapterListViewModel
         RedoCommand.Subscribe(Redo);
     }
 
-    private void OnUpdateChapterList() {
+    private void OnUpdateChapterList(bool isEdit = true) {
         var list = mChapters.ToList();
         ClearRangeCache();
         ChapterList.Value = list;
@@ -78,13 +79,14 @@ public class ChapterListViewModel
         }
         mChapterHistory.Add(list);
         mHistoryIndex = mChapterHistory.Count - 1;
+        if (isEdit) Edited?.Invoke();
     }
 
     public void Clear(List<Chapter>? newChapter) {
         lock(mChapters) {
             mChapters.Set(newChapter);
             mChapterHistory.Clear();
-            OnUpdateChapterList();      
+            OnUpdateChapterList(isEdit: false);
             mHistoryIndex = 0;
         }
     }
@@ -222,6 +224,7 @@ public class ChapterListViewModel
                 mChapters.Set(list);
                 ClearRangeCache();  // Skip属性が変化したかチェックすべきだが、そこまで厳密にやることもないだろう。
                 ChapterList.Value = list;
+                Edited?.Invoke();
             }
         }
     }
@@ -234,6 +237,7 @@ public class ChapterListViewModel
                 mChapters.Set(list);
                 ClearRangeCache();
                 ChapterList.Value = list;
+                Edited?.Invoke();
             }
         }
     }

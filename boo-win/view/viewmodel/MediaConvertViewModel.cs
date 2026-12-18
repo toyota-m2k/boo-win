@@ -176,14 +176,14 @@ public class MediaConvertViewModel {
     /// </summary>
     public IObservable<System.Reactive.Unit> SettingsChanged =>
         Observable.Merge(
-            UseFFMpeg.Select(_ => System.Reactive.Unit.Default),
-            Resolution.Select(_ => System.Reactive.Unit.Default),
-            CRF.Select(_ => System.Reactive.Unit.Default),
-            MaxFrameRate.Select(_ => System.Reactive.Unit.Default),
-            MaxBitRate.Select(_ => System.Reactive.Unit.Default),
-            AutoBitRate.Select(_ => System.Reactive.Unit.Default),
-            AutoQuality.Select(_ => System.Reactive.Unit.Default),
-            CodecOption.Select(_ => System.Reactive.Unit.Default));
+            UseFFMpeg.Skip(1).Select(_ => System.Reactive.Unit.Default),
+            Resolution.Skip(1).Select(_ => System.Reactive.Unit.Default),
+            CRF.Skip(1).Select(_ => System.Reactive.Unit.Default),
+            MaxFrameRate.Skip(1).Select(_ => System.Reactive.Unit.Default),
+            MaxBitRate.Skip(1).Select(_ => System.Reactive.Unit.Default),
+            AutoBitRate.Skip(1).Select(_ => System.Reactive.Unit.Default),
+            AutoQuality.Skip(1).Select(_ => System.Reactive.Unit.Default),
+            CodecOption.Skip(1).Select(_ => System.Reactive.Unit.Default));
 
     public EditConvertSettings ToSettings() {
         return new EditConvertSettings {
