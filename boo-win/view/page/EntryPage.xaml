@@ -56,7 +56,16 @@
     <Grid HorizontalAlignment="Stretch"
           VerticalAlignment="Stretch"
           Background="Transparent">
-        <ScrollViewer 
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <Button Style="{StaticResource ToolIconButtonStyle}" Click="OnShowLogClick"
+                HorizontalAlignment="Right" Margin="24,12,24,0"
+                ToolTipService.ToolTip="Show Log" AutomationProperties.Name="Show Log">
+            <FontIcon Glyph="&#xE8A5;" FontSize="16"/>
+        </Button>
+        <ScrollViewer Grid.Row="1"
             HorizontalScrollBarVisibility="Auto"
             HorizontalScrollMode="Auto"
             VerticalScrollBarVisibility="Disabled"
@@ -317,6 +326,7 @@
         </ScrollViewer>
         <utils:CursorGrid 
             Background="{ThemeResource SmokeFillColorDefaultBrush}"
+            Grid.RowSpan="2"
             Grid.Column="0" Grid.ColumnSpan="2" Busy="True" 
             Visibility="{x:Bind ViewModel.IsBusy.Value, Mode=OneWay}"/>
 

@@ -51,10 +51,11 @@
       <None Remove="view\parts\ItemPropertyView.xaml" />
       <None Remove="view\parts\LogView.xaml" />
       <None Remove="view\parts\PhotoViewer.xaml" />
-      <None Remove="view\parts\PlayerSlider.xaml" />
-      <None Remove="view\PlayerView.xaml" />
-      <None Remove="EditorWindow.xaml" />
-    </ItemGroup>
+	  <None Remove="view\parts\PlayerSlider.xaml" />
+	  <None Remove="view\PlayerView.xaml" />
+	  <None Remove="EditorWindow.xaml" />
+	  <None Remove="LogWindow.xaml" />
+	</ItemGroup>
 
   <ItemGroup>
 	<Content Include="Assets\WindowIcon.ico">
@@ -134,6 +135,9 @@
   </ItemGroup>
   <ItemGroup>
     <Page Update="EditorWindow.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Update="LogWindow.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>
   </ItemGroup>

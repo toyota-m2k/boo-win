@@ -32,6 +32,10 @@ public sealed partial class EntryPage : Page {
         Unloaded += OnPageUnloaded;
     }
 
+    private void OnShowLogClick(object sender, RoutedEventArgs e) {
+        App.ShowLogWindow();
+    }
+
     private void OnPageLoaded(object sender, RoutedEventArgs e) {
         _sessionStore.Changed += OnSessionsChanged;
         RefreshSessions();

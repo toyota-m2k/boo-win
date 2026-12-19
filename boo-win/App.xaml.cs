@@ -175,6 +175,13 @@ public partial class App : Application {
     #region Multi-Window Management
     private static readonly List<Window> _openWindows = new();
 
+    public static void ShowLogWindow() {
+        if (_openWindows.Count == 0) {
+            throw new InvalidOperationException("A main or editor window must be open to show the log.");
+        }
+        LogWindow.Show();
+    }
+
     /// <summary>
     /// Windowを登録し、すべてのWindowが閉じられたら保存処理を行う。
     /// </summary>
@@ -195,6 +202,7 @@ public partial class App : Application {
 
     private static void OnAllWindowsClosed() {
         GetService<ISettingsService>().Save();
+        LogWindow.CloseCurrent();
         // Win2D(CanvasControl) は XAML 終了処理中に CoreApplication.Suspending の解除に失敗し、
         // 0xC000027B (stowed exception) でクラッシュするため、保存後に即座にプロセスを終了する。
         Environment.Exit(0);
