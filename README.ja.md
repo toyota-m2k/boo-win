@@ -241,3 +241,7 @@ installer/              MSI / MSIX 作成スクリプト
 - [Win2D](https://github.com/microsoft/Win2D)
 - [ReactiveProperty](https://github.com/runceel/ReactiveProperty)
 - [Google APIs Client Library for .NET](https://github.com/googleapis/google-api-dotnet-client)
+
+## ライセンス
+
+ButlerDeck は [GNU General Public License v3.0](LICENSE) のもとで公開しています。

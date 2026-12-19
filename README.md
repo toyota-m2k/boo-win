@@ -241,3 +241,7 @@ installer/              MSI / MSIX build scripts
 - [Win2D](https://github.com/microsoft/Win2D)
 - [ReactiveProperty](https://github.com/runceel/ReactiveProperty)
 - [Google APIs Client Library for .NET](https://github.com/googleapis/google-api-dotnet-client)
+
+## License
+
+ButlerDeck is released under the [GNU General Public License v3.0](LICENSE).
