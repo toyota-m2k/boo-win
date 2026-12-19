@@ -15,71 +15,62 @@ using System.Threading.Tasks;
 namespace BooWin.view.viewmodel;
 
 public class MediaConvertViewModel {
-    private int ResolutionToLength(VideoResolution res) {
-        switch(res) {
-            case VideoResolution.SD: return 720;
-            default:
-            case VideoResolution.HD: return 1280;
-            case VideoResolution.FHD: return 1920;
-            case VideoResolution.QHD: return 2560;
-            case VideoResolution.UHD: return 3840;
-        }
+    #region Type Definitions
+    /**
+     * ビットレート(bps)のラベルを生成するためのクラス
+     */
+    public record BitRateItem(uint Value) {
+        public string Label => $"{Value / 1_000_000.0:0.#} Mbps";
+        public override string ToString() => Label;
     }
 
-    private VideoResolution LengthToResolution(int length) {
-        if (length <= 720) return VideoResolution.SD;
-        if (length <= 1280) return VideoResolution.HD;
-        if (length <= 1920) return VideoResolution.FHD;
-        if (length <= 2560) return VideoResolution.QHD;
-        else return VideoResolution.UHD;
-    }
+    #endregion
+
+    #region Converter Settings
 
     public ReactiveProperty<bool> UseFFMpeg = new(false);
     public ReactiveProperty<VideoResolution> Resolution = new(VideoResolution.HD);
-    public VideoResolution[] ResolutionList { get; } = Enum.GetValues<VideoResolution>();
     public int MaxLengthInPixel => ResolutionToLength(Resolution.Value);
     public ReactiveProperty<int> CRF = new(ImmediateScheduler.Instance, 23);
     public ReactiveProperty<string> CRFHint { get; } = new();
     public ReactiveProperty<Brush> CRFHintBrush { get; } = new();
     public ReactiveProperty<int> MaxFrameRate = new(30);
     public ReactiveProperty<uint> MaxBitRate = new(2_000_000);
-    public record BitRateItem(uint Value) {
-        public string Label => $"{Value / 1_000_000.0:0.#} Mbps";
-        public override string ToString() => Label;
-    }
-    public ObservableCollection<BitRateItem> BitRateList { get; } = [
-        new(1_000_000), new(2_000_000), new(4_000_000), new(8_000_000), new(16_000_000)
-    ];
-
-    private BitRateItem FindOrAddBitRate(uint value) {
-        var item = BitRateList.FirstOrDefault(it => it.Value == value);
-        if (item != null) return item;
-        item = new BitRateItem(value);
-        int index = 0;
-        while (index < BitRateList.Count && BitRateList[index].Value < value) index++;
-        BitRateList.Insert(index, item);
-        return item;
-    }
     public ReactiveProperty<bool> AutoBitRate = new(true);
     public ReactiveProperty<PresetQuality> AutoQuality = new(PresetQuality.Std);
     public BitrateDirective MaxBitRateDirective => new BitrateDirective(AutoBitRate.Value, AutoQuality.Value, MaxBitRate.Value);
-    public ReactiveProperty<BitRateItem?> SelectedBitRate = new();
     public ReactiveProperty<VideoCodecOption> CodecOption = new(VideoCodecOption.NoChange);
-    public VideoCodecOption[] CodecOptionList { get; } = Enum.GetValues<VideoCodecOption>();
-    public ReactiveProperty<IAnalysis?> Analysis { get; } = new();
+    public ReactiveProperty<GGEncoder?> BestEncoder { get; } = new();
+    public ReadOnlyReactiveProperty<GGEncoder> Encoder { get; }
+    public ReadOnlyReactiveProperty<int> MinCRF { get; }
 
+    #endregion
+
+    #region View Properties
+
+    public ReactiveProperty<IAnalysis?> Analysis { get; } = new();
     public ReactiveProperty<bool> ShowEditorPanel { get; } = new(true);
+    public ObservableCollection<BitRateItem> BitRateList { get; } = [
+        new(1_000_000), new(2_000_000), new(4_000_000), new(8_000_000), new(16_000_000)
+    ];
+    public ReactiveProperty<BitRateItem?> SelectedBitRate = new();
+    public VideoResolution[] ResolutionList { get; } = Enum.GetValues<VideoResolution>();
+    public VideoCodecOption[] CodecOptionList { get; } = Enum.GetValues<VideoCodecOption>();
+
+    #endregion
+
+    #region Commands
+
     public ReactiveCommand SaveAsCommand { get; } = new();
     public ReactiveCommand SaveSettingsAsDefaultCommand { get; } = new();
     public ReactiveCommand SetupFFMpegPathCommand { get; } = new();
     public ReactiveCommand HideEditorPanelCommand { get; } = new();
     public ReactiveCommand ShowEditorPanelCommand { get; } = new();
     public ReactiveCommand AnalyzeCommand { get; } = new();
-    public ReadOnlyReactiveProperty<GGEncoder> Encoder { get; }
-    public ReactiveProperty<GGEncoder?> BestEncoder { get; } = new();
-    public ReadOnlyReactiveProperty<int> MinCRF { get; }
-    //private readonly ISettingsService _settingsService;
-    //private readonly IDialogService _dialogService;
+
+    #endregion
+
+    #region Initializer
 
     public MediaConvertViewModel(ISettingsService settingsService, IDialogService dialogService, IPageService pageService, IReactiveProperty<IEditorItem?> editorItemRef) {
         //_settingsService = settingsService;
@@ -171,19 +162,39 @@ public class MediaConvertViewModel {
 
     }
 
-    /// <summary>
-    /// 設定値の変更通知
-    /// </summary>
-    public IObservable<System.Reactive.Unit> SettingsChanged =>
-        Observable.Merge(
-            UseFFMpeg.Select(_ => System.Reactive.Unit.Default),
-            Resolution.Select(_ => System.Reactive.Unit.Default),
-            CRF.Select(_ => System.Reactive.Unit.Default),
-            MaxFrameRate.Select(_ => System.Reactive.Unit.Default),
-            MaxBitRate.Select(_ => System.Reactive.Unit.Default),
-            AutoBitRate.Select(_ => System.Reactive.Unit.Default),
-            AutoQuality.Select(_ => System.Reactive.Unit.Default),
-            CodecOption.Select(_ => System.Reactive.Unit.Default));
+    private int ResolutionToLength(VideoResolution res) {
+        switch (res) {
+            case VideoResolution.SD: return 720;
+            default:
+            case VideoResolution.HD: return 1280;
+            case VideoResolution.FHD: return 1920;
+            case VideoResolution.QHD: return 2560;
+            case VideoResolution.UHD: return 3840;
+        }
+    }
+
+    private VideoResolution LengthToResolution(int length) {
+        if (length <= 720) return VideoResolution.SD;
+        if (length <= 1280) return VideoResolution.HD;
+        if (length <= 1920) return VideoResolution.FHD;
+        if (length <= 2560) return VideoResolution.QHD;
+        else return VideoResolution.UHD;
+    }
+
+    private BitRateItem FindOrAddBitRate(uint value) {
+        var item = BitRateList.FirstOrDefault(it => it.Value == value);
+        if (item != null) return item;
+        item = new BitRateItem(value);
+        int index = 0;
+        while (index < BitRateList.Count && BitRateList[index].Value < value) index++;
+        BitRateList.Insert(index, item);
+        return item;
+    }
+
+    #endregion
+
+    #region Save/Load Settings
+
 
     public EditConvertSettings ToSettings() {
         return new EditConvertSettings {
@@ -208,4 +219,5 @@ public class MediaConvertViewModel {
         AutoQuality.Value = settings.AutoQuality;
         CodecOption.Value = settings.CodecOption;
     }
+    #endregion
 }

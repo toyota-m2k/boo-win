@@ -21,12 +21,12 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
         <ListBox 
-                Grid.Row="0"
-                ItemsSource="{x:Bind ViewModel.DiscoveredPeers}"
-                SelectedItem="{x:Bind ViewModel.SelectedPeer.Value, Mode=TwoWay}"
-                DisplayMemberPath="DisplayLabel"
-                HorizontalAlignment="Stretch"
-                VerticalAlignment="Stretch"/>
+            Grid.Row="0"
+            ItemsSource="{x:Bind ViewModel.DiscoveredPeers}"
+            SelectedItem="{x:Bind ViewModel.SelectedPeer.Value, Mode=TwoWay}"
+            DisplayMemberPath="DisplayLabel"
+            HorizontalAlignment="Stretch"
+            VerticalAlignment="Stretch"/>
         <TextBlock Grid.Row="0" Text="Not Found" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{x:Bind ViewModel.NoPeer.Value, Mode=OneWay}"/>
     </Grid>
 </ContentDialog>

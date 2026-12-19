@@ -202,13 +202,14 @@ public sealed partial class MediaInfoDialog : ContentDialog {
         var r = await dialogService
             .Builder(new MediaInfoDialog(result, message))
             .Title(title)
-            .CloseButton("Ok", isDefault:true, onClick:null)
-            .PrimaryButton("Play", isDefault:false, onClick: (_,e) => {
+            .PrimaryButton("Ok", isDefault:true, onClick:null)
+            .SecondaryButton("Cancel", isDefault: false, onClick: null)
+            .CloseButton("Play", isDefault:false, onClick: (_,e) => {
                 e.Cancel = true;
                 FileUtil.OpenWithAssociatedApp(result.After.FilePath);
             })
-            .SecondaryButton("Complete", isDefault:false, onClick:null)
+            //.SecondaryButton("Complete", isDefault:false, onClick:null)
             .ShowAsync();
-        return r == ContentDialogResult.Secondary;
+        return r == ContentDialogResult.Primary;
     }
 }

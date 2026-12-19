@@ -1,6 +1,7 @@
 using BooWin.DI.contract;
 using BooWin.model;
 using BooWin.model.editor;
+using BooWin.view.dialog;
 using BooWin.view.page;
 using BooWin.view.viewmodel;
 using io.github.toyota32k.BooLib.Utils;
@@ -28,7 +29,7 @@ public sealed partial class EditorWindow : Window {
     /// </summary>
     public EditorWindowViewModel ViewModel;
 
-    public EditorWindow(IEditorItem item, List<Chapter>? chapters, EditSession? session = null, string? host = null) {
+    public EditorWindow(IEditorItem item, EditSession session) {
         _scope = App.CreateWindowScope();
         ViewModel = GetService<EditorWindowViewModel>();
         InitializeComponent();
@@ -39,8 +40,8 @@ public sealed partial class EditorWindow : Window {
         ViewModel.WindowTitle.Subscribe(title => {
             this.Title = title;
         });
-        ViewModel.SetTargetItem(item, chapters, session, host);
-        ViewModel.DiscardSessionAndExitEditorCommand.Subscribe(DiscardSessionAndExitEditor);
+        ViewModel.SetTargetItem(item, session);
+        ViewModel.ExitEditorCommand.Subscribe(ExitEditor);
     }
 
 
@@ -60,32 +61,36 @@ public sealed partial class EditorWindow : Window {
 
     private bool _closeConfirmed = false;
 
-    private void DiscardSessionAndExitEditor() {
-        ViewModel.CloseSession(keep: false);
-        _closeConfirmed = true;
-        ConfirmClose();
+    private void ExitEditor() {
+        //ViewModel.CloseSession(keep: false);
+        //_closeConfirmed = true;
+        ConfirmClose(false);
     }
-    private async void ConfirmClose() {
+    private async void ConfirmClose(bool preferKeepSession) {
         if (!_closeConfirmed) {
             var dialogService = GetService<IDialogService>();
             if (dialogService.IsBusy) {
                 // 既にダイアログ表示中なら、閉じるのをキャンセルする
                 return;
             }
-            var r = await dialogService.Builder()
-                .Title("Close Editor")
-                .Content(new TextBlock {
-                    Text = "Do you want to keep the editing state to continue later?",
-                    TextWrapping = TextWrapping.Wrap
-                })
-                .PrimaryButton("Keep for Later", true, null)
-                .SecondaryButton("Discard", false, null)
-                .CloseButton("Cancel", false, null)
-                .ShowAsync();
-            if (r == ContentDialogResult.None) {
+            if (!await ViewModel.ConfirmCloseAsync(preferKeepSession)) {
                 return;
             }
-            ViewModel.CloseSession(keep: r == ContentDialogResult.Primary);
+            //var dialog = new EditorWindowDispositionDialog()
+            //var r = await dialogService.Builder()
+            //    .Title("Close Editor")
+            //    .Content(new TextBlock {
+            //        Text = "Do you want to keep the editing state to continue later?",
+            //        TextWrapping = TextWrapping.Wrap
+            //    })
+            //    .PrimaryButton("Keep for Later", true, null)
+            //    .SecondaryButton("Discard", false, null)
+            //    .CloseButton("Cancel", false, null)
+            //    .ShowAsync();
+            //if (r == ContentDialogResult.None) {
+            //    return;
+            //}
+            //ViewModel.CloseSession(keep: r == ContentDialogResult.Primary);
             _closeConfirmed = true;
         }
         // ウィンドウ破棄前にビジュアルツリーを外し、Win2D(CanvasControl) 等の Unloaded を
@@ -99,7 +104,7 @@ public sealed partial class EditorWindow : Window {
     private void AppWindow_Closing(AppWindow sender, AppWindowClosingEventArgs args) {
         if (!_closeConfirmed) {
             args.Cancel = true;
-            ConfirmClose();
+            ConfirmClose(preferKeepSession: true);
             return;
         }
     }

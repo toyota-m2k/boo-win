@@ -19,6 +19,8 @@ using System.Threading.Tasks;
 namespace BooWin.view.viewmodel; 
 
 public class EntryPageViewModel {
+    #region DI
+
     private readonly UtLog Logger = new UtLog("EntryPageViewModel");
     private readonly ISettingsService _settingsService;
     private readonly IMainThreadService _mainThreadService;
@@ -28,14 +30,31 @@ public class EntryPageViewModel {
     private readonly IAppConfigService _appConfigService;
     private readonly IEditSessionStore _sessionStore;
 
+    #endregion
+
+    #region Reactive Properties for Player
+
     public ObservableCollection<PeerHost> HostList { get; }
     public ReactiveProperty<PeerHost?> CurrentHost { get; } = new();
     public ReactiveProperty<bool> IsHostAvailable { get; } = new(false);
     public ReactiveProperty<bool> AutoStartPlayer { get; } = new(false);
     public bool FirstTime { get; set; } = true;
     public ReactiveProperty<bool> IsBusy { get; } = new(false);
-
     public ReadOnlyReactiveProperty<bool> CanOpenPlayerPage { get; }
+
+    #endregion
+
+    #region Properties for Editor / Sessions
+
+    public EditSessionList Sessions { get; } = new();
+    public ReactiveProperty<bool> HasSelectedSessions { get; } = new(false);
+    public ReactiveProperty<bool> CanOpenSelectedSessions { get; } = new(false);
+    public ReactiveProperty<bool> HasSessions { get; } = new(false);
+    private List<EditSession> _selectedSessions = new();
+
+    #endregion
+
+    #region Commands
 
     public ReactiveCommand AddHostCommand { get; } = new();
     public ReactiveCommand DiscoverHostCommand { get; } = new();
@@ -48,14 +67,9 @@ public class EntryPageViewModel {
     public ReactiveCommand DeleteSelectedSessionsCommand { get; } = new();
     public ReactiveCommand<EditSessionListItem> DeleteSessionCommand { get; } = new();
 
-    public EditSessionList Sessions { get; } = new();
-    public ReactiveProperty<bool> HasSelectedSessions { get; } = new(false);
-    public ReactiveProperty<bool> CanOpenSelectedSessions { get; } = new(false);
-    public ReactiveProperty<bool> HasSessions { get; } = new(false);
-    private List<EditSession> _selectedSessions = new();
+    #endregion
 
-    //private bool HostListModified = false;
-
+    #region Construction (DI)
     public EntryPageViewModel(
         ISettingsService settingsService, 
         IMainThreadService mainThreadService,
@@ -96,6 +110,9 @@ public class EntryPageViewModel {
             _settingsService.Save();
         });
     }
+    #endregion
+
+    #region Host List
 
     public async void DiscoverPeer() {
         var peer = await DiscoverPeerDialog.Discover(_dialogService);
@@ -129,7 +146,7 @@ public class EntryPageViewModel {
         }
     }
 
-    public async void AddHost() {
+    private async void AddHost() {
         var modified = await EditHostDialog.NewHost(_dialogService);
         if (modified != null) {
             HostList.Add(modified);
@@ -137,7 +154,11 @@ public class EntryPageViewModel {
         }
     }
 
-    public void GotoPlayerPage() {
+    #endregion
+
+    #region Navigation
+
+    private void GotoPlayerPage() {
         if (CurrentHost.Value != null && CanOpenPlayerPage.Value) {
             Save();
             _pageService.GoToPlayerPage();
@@ -145,7 +166,10 @@ public class EntryPageViewModel {
     }
 
     private CancellationTokenSource? previousTask = null;
-    public void CheckHostAvailability(PeerHost? host) {
+    /**
+     * ホストにアクセス可能か？ --> PlayerPageへの遷移が可能かどうかの判断
+     */
+    private void CheckHostAvailability(PeerHost? host) {
         lock (this) {
             if (previousTask != null) {
                 previousTask.Cancel();
@@ -183,14 +207,13 @@ public class EntryPageViewModel {
             .SetIdentifier("OpenFileToEdit")
             .PickAsync();
         if (path != null) {
-            var item = await FileMediaItem.FromPath(path);
-            if (item == null) {
-                await _dialogService.ShowMessage("Error", "Failed to open file.");
-                return;
-            }
-            App.OpenEditorWindow(item);
+            await App.RegisterToEditSessionStore(new List<string>{ path });
         }
     }
+
+    #endregion
+
+    #region Edit Sessions
 
     public void RefreshSessions() {
         Sessions.Synchronize(_sessionStore.List());
@@ -207,14 +230,6 @@ public class EntryPageViewModel {
         foreach (var session in sessions) {
             _sessionStore.Delete(session.SessionId, deleteCache: App.FindEditorWindow(session.SessionId) == null);
         }
-    }
-
-    /// <summary>
-    /// 編集中セッションの一覧を表示し、選択されたセッションを EditorWindow で開く
-    /// </summary>
-    public async Task ShowEditSessionsAsync(bool onlyIfAny) {
-        var sessions = await EditSessionListDialog.ShowAsync(_dialogService, _sessionStore, onlyIfAny);
-        await OpenSessionsAsync(sessions);
     }
 
     private async Task OpenSessionsAsync(IEnumerable<EditSession> sessions) {
@@ -234,6 +249,10 @@ public class EntryPageViewModel {
             await _dialogService.ShowMessage("Error", "Failed to open:\n" + string.Join("\n", failed));
         }
     }
+
+    #endregion
+
+    #region Google Photos
 
     private GooglePhotosPickerService? _googlePhotos;
 
@@ -281,32 +300,7 @@ public class EntryPageViewModel {
             return;
         }
 
-        if (videos.Count == 1) {
-            var picked = videos[0];
-            var hash = GooglePhotoSessionId(picked);
-            // 編集中セッションがあれば、ダウンロードせずに復元する
-            var opened = App.FindEditorWindow(hash);
-            if (opened != null) {
-                opened.Activate();
-                return;
-            }
-            var session = _sessionStore.Find(hash);
-            if (session != null && session.IsValid) {
-                IsBusy.Value = true;
-                try {
-                    await App.OpenEditorSession(session);
-                } finally {
-                    IsBusy.Value = false;
-                }
-                return;
-            }
-            var item = await DownloadGooglePhotoAsync(service, picked);
-            if (item != null) {
-                App.OpenEditorWindow(item);
-            }
-            return;
-        }
-
+        EditSession? single = null;
         // 複数選択：すべてダウンロードして編集中リストに登録し、一覧から１件ずつ編集する
         foreach (var picked in videos) {
             var hash = GooglePhotoSessionId(picked);
@@ -315,9 +309,13 @@ public class EntryPageViewModel {
             if (session != null && session.IsValid) continue;
             var item = await DownloadGooglePhotoAsync(service, picked);
             if (item == null) break;   // キャンセル or エラー
-            _sessionStore.Save(EditSession.FromItem(item));
+            session = EditSession.FromItem(item);
+            _sessionStore.Save(session);
+            single = session;
         }
-        await ShowEditSessionsAsync(onlyIfAny: true);
+        if (videos.Count==1 && single!=null) {
+            await App.OpenEditorSession(single);
+        }
     }
 
     private static string GooglePhotoSessionId(GooglePhotosPickerService.PickedMediaItem picked) {
@@ -342,4 +340,5 @@ public class EntryPageViewModel {
         };
         return CacheMediaItem.Create(path, mediaItem, EditSourceKind.Google);
     }
+    #endregion
 }

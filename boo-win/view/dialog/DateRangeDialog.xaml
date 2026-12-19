@@ -11,18 +11,22 @@
     >
     <StackPanel Orientation="Vertical" Spacing="12" MinWidth="280">
         <StackPanel Orientation="Vertical" Spacing="4">
-            <CheckBox Content="Start Date"
-                      IsChecked="{x:Bind StartDateEnabled.Value, Mode=TwoWay}"/>
-            <CalendarDatePicker HorizontalAlignment="Stretch"
-                                Date="{x:Bind StartDate.Value, Mode=TwoWay}"
-                                IsEnabled="{x:Bind StartDateEnabled.Value, Mode=OneWay}"/>
+            <CheckBox 
+                Content="Start Date"
+                IsChecked="{x:Bind StartDateEnabled.Value, Mode=TwoWay}"/>
+            <CalendarDatePicker 
+                HorizontalAlignment="Stretch"
+                Date="{x:Bind StartDate.Value, Mode=TwoWay}"
+                IsEnabled="{x:Bind StartDateEnabled.Value, Mode=OneWay}"/>
         </StackPanel>
         <StackPanel Orientation="Vertical" Spacing="4">
-            <CheckBox Content="End Date"
-                      IsChecked="{x:Bind EndDateEnabled.Value, Mode=TwoWay}"/>
-            <CalendarDatePicker HorizontalAlignment="Stretch"
-                                Date="{x:Bind EndDate.Value, Mode=TwoWay}"
-                                IsEnabled="{x:Bind EndDateEnabled.Value, Mode=OneWay}"/>
+            <CheckBox 
+                Content="End Date"
+                IsChecked="{x:Bind EndDateEnabled.Value, Mode=TwoWay}"/>
+            <CalendarDatePicker 
+                HorizontalAlignment="Stretch"
+                Date="{x:Bind EndDate.Value, Mode=TwoWay}"
+                IsEnabled="{x:Bind EndDateEnabled.Value, Mode=OneWay}"/>
         </StackPanel>
     </StackPanel>
 </ContentDialog>

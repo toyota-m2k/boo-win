@@ -10,7 +10,7 @@ public class EditSessionListTest {
     private static EditSession Session(string id, string name, int chapterCount = 0) => new() {
         SessionId = id,
         Item = new MediaItem { Name = name },
-        OrgChapters = Enumerable.Range(0, chapterCount).Select(_ => new Chapter()).ToList(),
+        Chapters = Enumerable.Range(0, chapterCount).Select(_ => new Chapter()).ToList(),
     };
 
     [TestMethod]

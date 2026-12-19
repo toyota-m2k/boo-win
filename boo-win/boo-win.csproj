@@ -14,7 +14,7 @@
     <EnableMsixTooling>true</EnableMsixTooling>
     <AssemblyName>ButlerDeck</AssemblyName>
     <Nullable>enable</Nullable>
-    <Version>0.1.18.0</Version>
+    <Version>0.1.20.0</Version>
     <AppxPackageName>ButlerDeck_$(Version)_$(Platform)</AppxPackageName>
     <AppxPackageName Condition="'$(Configuration)' == 'Debug'">$(AppxPackageName)_Debug</AppxPackageName>
     <!-- 単一インスタンス化のため、独自の Main (Program.cs) を使用する -->
@@ -41,6 +41,7 @@
       <None Remove="view\dialog\DiscoverPeerDialog.xaml" />
       <None Remove="view\dialog\EditHostDialog.xaml" />
 	  <None Remove="view\dialog\DateRangeDialog.xaml" />
+	  <None Remove="view\dialog\EditorWindowDispositionDialog.xaml" />
       <None Remove="view\page\EditorPage.xaml" />
       <None Remove="view\page\EntryPage.xaml" />
       <None Remove="view\page\PlayerPage.xaml" />
@@ -48,11 +49,13 @@
       <None Remove="view\parts\ChapterView.xaml" />
       <None Remove="view\parts\EditorPanel.xaml" />
       <None Remove="view\parts\ItemPropertyView.xaml" />
+      <None Remove="view\parts\LogView.xaml" />
       <None Remove="view\parts\PhotoViewer.xaml" />
-      <None Remove="view\parts\PlayerSlider.xaml" />
-      <None Remove="view\PlayerView.xaml" />
-      <None Remove="EditorWindow.xaml" />
-    </ItemGroup>
+	  <None Remove="view\parts\PlayerSlider.xaml" />
+	  <None Remove="view\PlayerView.xaml" />
+	  <None Remove="EditorWindow.xaml" />
+	  <None Remove="LogWindow.xaml" />
+	</ItemGroup>
 
   <ItemGroup>
 	<Content Include="Assets\WindowIcon.ico">
@@ -111,7 +114,12 @@
     <ProjectReference Include="..\external\win-boo-lib\Utils\Utils.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <Page Update="view\dialog\EditSessionListDialog.xaml">
+    <Page Update="view\parts\LogView.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+  </ItemGroup>
+  <ItemGroup>
+    <Page Update="view\dialog\EditorWindowDispositionDialog.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>
   </ItemGroup>
@@ -127,6 +135,9 @@
   </ItemGroup>
   <ItemGroup>
     <Page Update="EditorWindow.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Update="LogWindow.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>
   </ItemGroup>

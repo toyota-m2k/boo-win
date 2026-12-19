@@ -16,35 +16,39 @@ using System.Threading.Tasks;
 namespace BooWin.view.viewmodel;
 
 public class EditorWindowViewModel : IItemService {
+    #region Dependencies
     private readonly UtLog Logger = new UtLog("EditorWindowViewModel");
     private IDialogService _dialogService;
     private IPageService _pageService;
     private ISettingsService _settingsService;
     private IEditSessionStore _sessionStore;
     private EditSession? _session;
-    private string? _host;
-    private List<Chapter>? _initialChapters;
-    private IDisposable? _autoSaveSubscription;
-    private bool _sessionClosed = false;
 
-    /// <summary>
-    /// 編集セッションが保存されているか
-    /// </summary>
-    public bool HasSession => _session != null;
+    #endregion
 
+    #region Reactive Properties
 
     public ReactivePropertySlim<IEditorItem?> TargetItem { get; } = new ReactivePropertySlim<IEditorItem?>();
     public ReadOnlyReactivePropertySlim<string> WindowTitle { get; }
-    public PlayerViewModel PlayerModel { get; private set; }
-    public MediaConvertViewModel ConvertModel { get; private set; }
-    public List<Chapter> OrgChapters { get; private set; } = new();
-    public string? OutputFilePath { get; private set; }
-    public ReactiveCommand DiscardSessionAndExitEditorCommand { get; } = new();
+
+    #endregion
+
+    #region Commands
+
+    public ReactiveCommand ExitEditorCommand { get; } = new();
     public ReactiveCommand HelpCommand { get; } = new ReactiveCommand();
     public EditorKeyCommand KeyCommandManager { get; }
 
+    #endregion
 
-    public string? SourceFilePath => (TargetItem.Value as IEditorItem)?.FilePath;
+    #region Internal View Models
+
+    public PlayerViewModel PlayerModel { get; private set; }
+    public MediaConvertViewModel ConvertModel { get; private set; }
+
+    #endregion
+
+    #region Construction / Termination
 
     public EditorWindowViewModel(
         IDialogService dialogService,
@@ -70,76 +74,113 @@ public class EditorWindowViewModel : IItemService {
         KeyCommandManager = new EditorKeyCommand(this);
     }
 
-    public void SetTargetItem(IEditorItem item, List<Chapter>? initialChapters, EditSession? session = null, string? host = null) {
-        TargetItem.Value = item;
-        _session = session;
-        _host = session?.Host ?? host;
-        OrgChapters = session?.OrgChapters ?? initialChapters ?? new List<Chapter>();
-        _initialChapters = session?.Chapters ?? OrgChapters;
-        if (session?.Convert != null) {
-            ConvertModel.ApplySettings(session.Convert);
+    /**
+     * 編集ウィンドウを閉じるときの確認（EditorWindow.Closingイベントハンドラから呼ばれる）
+     * preferKeepSession が true なら、セッションを残す選択を優先する。
+     * @return true を返したら、EditorWindowを閉じる。
+     */
+    public async Task<bool> ConfirmCloseAsync(bool preferKeepSession) {
+        if (_session == null) {
+            return true;
         }
-        PlayerModel.SetSource(item);
-        _autoSaveSubscription?.Dispose();
-        _autoSaveSubscription = Observable.Merge(
-                PlayerModel.ChapterModel.ChapterList.Select(_ => System.Reactive.Unit.Default),
-                ConvertModel.SettingsChanged)
-            .Throttle(TimeSpan.FromSeconds(1))
-            .Subscribe(_ => AutoSaveSession());
-    }
-
-    public Task<List<Chapter>> LoadChapterAsync(IMediaItem item) {
-        return Task.FromResult(_initialChapters ?? OrgChapters);
-    }
-
-    #region Edit Session
-
-    private void AutoSaveSession() {
-        if (_sessionClosed) return;
-        if (!PlayerModel.ChapterModel.IsDirty && _session == null) return;
-        SaveSession();
-    }
-
-    /// <summary>
-    /// 現在の編集状態をセッションファイルに保存する
-    /// </summary>
-    public void SaveSession() {
-        if (TargetItem.Value is not IEditorItem item) return;
-        lock (this) {
-            if (_sessionClosed) return;
-            var session = _session ?? EditSession.FromItem(item, _host);
-            session.OrgChapters = OrgChapters;
-            session.Chapters = PlayerModel.ChapterModel.ChapterList.Value.ToList();
-            session.Convert = ConvertModel.ToSettings();
-            _sessionStore.Save(session);
-            _session = session;
-        }
-    }
-
-    /// <summary>
-    /// ウィンドウを閉じるときに呼ぶ。keep=true ならセッションを残し、false ならセッションとキャッシュを破棄する。
-    /// </summary>
-    public void CloseSession(bool keep) {
-        _autoSaveSubscription?.Dispose();
-        _autoSaveSubscription = null;
-        if (keep) {
-            SaveSession();
-        }
-        lock (this) {
-            _sessionClosed = true;
-            if (!keep && TargetItem.Value is IEditorItem item) {
-                _sessionStore.DiscardItem(item);
-                _session = null;
-            }
+        var result = await EditorWindowDispositionDialog.ShowAsync(_dialogService, _sessionStore, _session, preferKeepSession);
+        if (!result.HasValue) return false;
+        switch (result.Value.result) {
+            case EditorWindowDispositionDialog.DialogResult.OpenNext:
+                CloseSession(keep: false);
+                return !await OpenSession(result.Value.sessions);   // OpenSession が成功したら、EditorWindowを閉じないので false を返す
+            case EditorWindowDispositionDialog.DialogResult.Close_EndSession:
+                CloseSession(keep: false);
+                return true;    // EditorWindowを閉じる
+            default:
+            case EditorWindowDispositionDialog.DialogResult.Close_KeepSession:
+                CloseSession(keep: true);
+                return true;    // EditorWindowを閉じる
         }
     }
 
     #endregion
 
+    #region EditSession
+
+    public void SetTargetItem(IEditorItem item, EditSession session) {
+        TargetItem.Value = item;
+        _session = session;
+        if (session?.Convert != null) {
+            ConvertModel.ApplySettings(session.Convert);
+        }
+        PlayerModel.SetSource(item);
+    }
+
+    /**
+     * 現在の編集状態をセッションに反映して保存する
+     */
+    private void SaveSession() {
+        if (TargetItem.Value is not IEditorItem item) return;
+        lock (this) {
+            var session = _session; // ?? EditSession.FromItem(item, _host);
+            if (session == null) return;
+            if (PlayerModel.ChapterModel.IsDirty) {
+                session.Chapters = PlayerModel.ChapterModel.ChapterList.Value.ToList();
+            }
+            session.Convert = ConvertModel.ToSettings();
+            _sessionStore.Save(session);
+        }
+    }
+
+    /**
+     * ウィンドウを閉じるときに呼ぶ。keep=true ならセッションを残し、false ならセッションとキャッシュを破棄する。
+     */
+    private void CloseSession(bool keep) {
+        //_autoSaveSubscription?.Dispose();
+        //_autoSaveSubscription = null;
+        if (keep) {
+            SaveSession();
+        }
+        lock (this) {
+            //_sessionClosed = true;
+            if (!keep && TargetItem.Value is IEditorItem item) {
+                _sessionStore.DiscardItem(item);
+            }
+            _session = null;
+        }
+    }
+
+    /**
+     * セッションを開く。成功したら true を返す。
+     */
+    private async Task<bool> OpenSession(EditSession? session) {
+        if (session == null || !session.IsValid) return false;
+        IEditorItem? item = session.SourceKind == EditSourceKind.File
+            ? await FileMediaItem.FromPath(session.FilePath)
+            : CacheMediaItem.Create(session.FilePath, session.Item, session.SourceKind);
+        if (item == null) return false;
+        SetTargetItem(item, session);
+        return true;
+    }
+    #endregion
+
+    #region IItemService implementation
+
+    /**
+     * PlayerViewModel.SourceMediaItem が変更された時にPlayerViewModelからコールバックされる。
+     * Chapter情報は、EditSession が保持しているので、それを返す。
+     */
+    public Task<List<Chapter>> LoadChapterAsync(IMediaItem item) {
+        return Task.FromResult(_session?.Chapters ?? new List<Chapter>());
+    }
+
+    /**
+     * PlayerViewModel から、SetSource() のタイミングで呼ばれるが、
+     * Editorの場合は、自力でセッションとして保存するので、ここでは何もしない。
+     */
     public Task<bool> SaveChapterAsync(IMediaItem item, List<Chapter> chapters) {
         return Task.FromResult(true);
     }
 
+    /**
+     * ItemをMediaPlayerで再生するためのURLを返す。
+     */
     public Uri? GetItemUrl(IMediaItem item, string cmdName = "item") {
         if (item is IEditorItem editorItem) {
             return new Uri(Path.GetFullPath(editorItem.FilePath));
@@ -149,20 +190,17 @@ public class EditorWindowViewModel : IItemService {
         }
     }
 
-    /**
-     * （デフォルト1秒）未満のゴミクズ範囲を除外する
-     */
-    public IList<TimeRange> StripScrubRanges(IList<TimeRange> srcList, long duration, long minSpanMs=1000) {
-        if (srcList.IsEmpty()) return srcList;
-        srcList.TerminateRanges(duration);
-        return srcList.Where(it => it.Span >= minSpanMs).ToList();
-    }
+    #endregion
 
+    #region Save / Conversion
+
+    /**
+     * 動画を変換してファイルに保存する。
+     */
     public async void SaveAsAsync() {
         if (TargetItem.Value is IEditorItem item) {
             var win = _pageService.Window;
             if (win == null) return;
-            var outputFilePath = OutputFilePath;
             var chapters = PlayerModel.ChapterModel.ChapterList.Value;
             var ranges = chapters.Any() ? StripScrubRanges(PlayerModel.ChapterModel.EnabledRanges, PlayerModel.NaturalDuration.Value) : null;
             if (ranges != null && ranges.IsEmpty()) {
@@ -170,17 +208,21 @@ public class EditorWindowViewModel : IItemService {
                 return;
             }
 
-            if (string.IsNullOrEmpty(outputFilePath)) {
-                outputFilePath = await FileSavePickerBuilder.Create(win)
-                    .SetTitle("Save Video As")
-                    .SetIdentifier("SaveVideoAs")
-                    .AddFileType("Video", ".mp4")
-                    .SetDefaultFileExtension(".mp4")
-                    .SetSuggestedFileName(item.Name)
-                    .SetSuggestedStartLocation(PickerLocationId.VideosLibrary)
-                    .ShowOverwritePrompt(true)
-                    .PickAsync();
-                if (outputFilePath == null) return;
+            var outputFilePath = await FileSavePickerBuilder.Create(win)
+                .SetTitle("Save Video As")
+                .SetIdentifier("SaveVideoAs")
+                .AddFileType("Video", ".mp4")
+                .SetDefaultFileExtension(".mp4")
+                .SetSuggestedFileName(item.Name)
+                .SetSuggestedStartLocation(PickerLocationId.VideosLibrary)
+                .ShowOverwritePrompt(true)
+                .PickAsync();
+            if (outputFilePath == null) return;
+
+            WorkFile? workFile = null;
+            if (FileUtil.IsSameFile(outputFilePath, item.FilePath)) {
+                workFile = WorkFile.CreateTempFile(inSameDir: false, outputFilePath);
+                outputFilePath = workFile.Path;
             }
 
             var processor = new MediaProcessor(ConvertModel.UseFFMpeg.Value) {
@@ -204,12 +246,42 @@ public class EditorWindowViewModel : IItemService {
             if (r?.Result == true) {
                 Logger.Info(r.ToString()!);
                 if (await MediaInfoDialog.ShowConvertResultAsync(_dialogService, "Saved", r, $"Video saved to:\n{outputFilePath}")) {
-                    DiscardSessionAndExitEditorCommand.Execute();
+                    if (workFile != null) {
+                        if (await _dialogService.ShowYesNo("Confirm", $"Do you want to replace the original file?\n{item.FilePath}\nwith the new file?\n{outputFilePath}")) {
+                            // 作業ファイル(outputFilePath) を元のファイル(item.FilePath) に置き換える
+                            FileUtil.SafeReplace(source: outputFilePath, destination: item.FilePath);
+                        }
+                    }
+                    ExitEditorCommand.Execute();
                 }
             }
+
+            workFile?.Dispose();
         }
     }
 
+    /**
+     * メディアのメタ情報を取得して表示する。
+     */
+    private async void AnalyzeMedia() {
+        if (ConvertModel.Analysis.Value != null) {
+            await MediaInfoDialog.ShowAnalysisAsync(_dialogService, "Media Analysis", ConvertModel.Analysis.Value);
+        }
+    }
+
+    /**
+     * （デフォルト1秒）未満のゴミクズ範囲を除外する
+     */
+    private IList<TimeRange> StripScrubRanges(IList<TimeRange> srcList, long duration, long minSpanMs = 1000) {
+        if (srcList.IsEmpty()) return srcList;
+        srcList.TerminateRanges(duration);
+        return srcList.Where(it => it.Span >= minSpanMs).ToList();
+    }
+
+
+    /**
+     * FFMpegのパスを設定する
+     */
     private async void SetupFFMpegPath() {
         var path = await FFMpegPathDialog.ShowAsync(_dialogService, _pageService.Window, _settingsService.FFMpegPath);
         if (path != null) {
@@ -217,21 +289,15 @@ public class EditorWindowViewModel : IItemService {
         }
     }
 
+    #endregion
+
+    #region Key Command
+    /**
+     * キーコマンドのヘルプを表示する
+     */
     private async void KeyCommandHelp() {
         await _dialogService.ShowMessage("Key Map", KeyCommandManager.Help());
     }
+    #endregion
 
-    private async void AnalyzeMedia() {
-        if (ConvertModel.Analysis.Value!=null) {
-            await MediaInfoDialog.ShowAnalysisAsync(_dialogService, "Media Analysis", ConvertModel.Analysis.Value);
-        }
-
-        //if (TargetItem.Value is IEditorItem item) {
-        //    var processor = new MediaProcessor(ConvertModel.UseFFMpeg.Value);
-        //    var analysis = await processor.AnalyzeAsync(item.FilePath);
-        //    if (analysis != null) {
-        //        await MediaInfoDialog.ShowAsync(_dialogService, "Media Analysis", analysis);
-        //    }
-        //}
-    }
 }

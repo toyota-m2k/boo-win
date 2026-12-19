@@ -43,10 +43,11 @@
         >
         <!-- Photo Viewer -->
         <Canvas>
-            <Image x:Name="PhotoElement"
-                   Source="{x:Bind ViewModel.GetItemUrl(ViewModel.SourceMediaItem.Value), Mode=OneWay}"
-                   Stretch="Uniform"
-                   RenderTransformOrigin="0.5,0.5">
+            <Image 
+                x:Name="PhotoElement"
+                Source="{x:Bind ViewModel.GetItemUrl(ViewModel.SourceMediaItem.Value), Mode=OneWay}"
+                Stretch="Uniform"
+                RenderTransformOrigin="0.5,0.5">
                 <Image.RenderTransform>
                     <RotateTransform x:Name="PhotoRotation" Angle="0"/>
                 </Image.RenderTransform>
@@ -87,9 +88,10 @@
                     ToolTipService.ToolTip="Previous Item" AutomationProperties.Name="Previous Item">
                     <FontIcon Glyph="&#xE892;" FontSize="16"/>
                 </Button>
-                <Button Style="{StaticResource PanelIconButtonStyle}"
-                        Command="{x:Bind ViewModel.NextItemCommand, Mode=OneWay}"
-                        ToolTipService.ToolTip="Next Item" AutomationProperties.Name="Next Item">
+                <Button 
+                    Style="{StaticResource PanelIconButtonStyle}"
+                    Command="{x:Bind ViewModel.NextItemCommand, Mode=OneWay}"
+                    ToolTipService.ToolTip="Next Item" AutomationProperties.Name="Next Item">
                     <FontIcon Glyph="&#xE893;" FontSize="16"/>
                 </Button>
             </StackPanel>
@@ -97,20 +99,22 @@
                 Orientation="Horizontal"
                 Grid.Column="1"
                 >
-                <Button x:Name="RotateLeftButton"
-                        Style="{StaticResource PanelIconButtonStyle}"
-                        Command="{x:Bind ViewModel.RotateLeftCommand, Mode=OneWay}"
-                        ToolTipService.ToolTip="Rotate Left" AutomationProperties.Name="Rotate Left">
+                <Button 
+                    x:Name="RotateLeftButton"
+                    Style="{StaticResource PanelIconButtonStyle}"
+                    Command="{x:Bind ViewModel.RotateLeftCommand, Mode=OneWay}"
+                    ToolTipService.ToolTip="Rotate Left" AutomationProperties.Name="Rotate Left">
                     <FontIcon Glyph="&#xE7AD;" FontSize="16" RenderTransformOrigin="0.5,0.5">
                         <FontIcon.RenderTransform>
                             <ScaleTransform ScaleX="-1"/>
                         </FontIcon.RenderTransform>
                     </FontIcon>
                 </Button>
-                <Button x:Name="RotateRightButton"
-                        Style="{StaticResource PanelIconButtonStyle}"
-                        Command="{x:Bind ViewModel.RotateRightCommand, Mode=OneWay}"
-                        ToolTipService.ToolTip="Rotate Right" AutomationProperties.Name="Rotate Right">
+                <Button 
+                    x:Name="RotateRightButton"
+                    Style="{StaticResource PanelIconButtonStyle}"
+                    Command="{x:Bind ViewModel.RotateRightCommand, Mode=OneWay}"
+                    ToolTipService.ToolTip="Rotate Right" AutomationProperties.Name="Rotate Right">
                     <FontIcon Glyph="&#xE7AD;" FontSize="16"/>
                 </Button>
                 <ToggleButton 

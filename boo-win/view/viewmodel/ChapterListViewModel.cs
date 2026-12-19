@@ -357,44 +357,6 @@ public class ChapterListViewModel
 
     #region Chapter Ranges
 
-    //private IEnumerable<Chapter> ChapterListWithHeadChapter() {
-    //    if (mChapters.Count == 0 || mChapters.Values.First().Position > 0L) {
-    //        yield return new Chapter { Position = 0L, Skip = false };
-    //    }
-    //    foreach (var chapter in mChapters.Values) {
-    //        yield return chapter;
-    //    }
-    //}
-
-    //private IEnumerable<TimeRange> GetEnabledRanges() {
-    //    var skipping = false;
-    //    var checking = 0L;
-    //    foreach (var r in ChapterListWithHeadChapter()) {
-    //        if (skipping != r.Skip) {
-    //            if (r.Skip) {
-    //                // enabled --> disabled at r.position
-    //                skipping = true;
-    //                if (checking < r.Position) {
-    //                    yield return new TimeRange(checking, r.Position);
-    //                    checking = r.Position;
-    //                }
-    //            }
-    //            else {
-    //                // disabled --> enabled at r.position
-    //                skipping = false;
-    //                checking = r.Position;
-    //            }
-    //        }
-    //    }
-    //    if (!skipping) {
-    //        yield return new TimeRange(checking);
-    //    }
-    //}
-
-    //private IEnumerable<TimeRange> GetDisabledRanges() {
-    //    return ReverseRange(EnabledRanges);
-    //}
-
     private List<TimeRange>? mEnabledRangeCache = null;
     private List<TimeRange>? mDisabledRangeCache = null;
 

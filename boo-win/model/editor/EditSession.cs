@@ -63,8 +63,8 @@ public class EditSession {
     public MediaItem Item { get; set; } = new();
     [JsonPropertyName("host")]
     public string? Host { get; set; }
-    [JsonPropertyName("orgChapters")]
-    public List<Chapter> OrgChapters { get; set; } = new();
+    //[JsonPropertyName("orgChapters")]
+    //public List<Chapter> OrgChapters { get; set; } = new();
     [JsonPropertyName("chapters")]
     public List<Chapter>? Chapters { get; set; }
     [JsonPropertyName("convert")]
@@ -80,9 +80,9 @@ public class EditSession {
     [JsonIgnore]
     public bool IsCache => SourceKind != EditSourceKind.File;
     [JsonIgnore]
-    public int ChapterCount => Chapters?.Count ?? OrgChapters.Count;
+    public int ChapterCount => Chapters?.Count ?? 0;
     [JsonIgnore]
-    public int SkipCount => (Chapters ?? OrgChapters).Count(it => it.Skip);
+    public int SkipCount => Chapters?.Count(it => it.Skip) ?? 0;
     [JsonIgnore]
     public string UpdatedAtText => UpdatedAt.ToLocalTime().ToString("yyyy/MM/dd HH:mm");
     [JsonIgnore]
@@ -111,7 +111,7 @@ public class EditSession {
     public string StatusText => IsValid ? "" : "File not found or modified";
     #endregion
 
-    public static EditSession FromItem(IEditorItem item, string? host = null) {
+    public static EditSession FromItem(IEditorItem item, string? host = null, List<Chapter>? chapters=null) {
         var fi = new FileInfo(item.FilePath);
         return new EditSession {
             SessionId = item.SessionId,
@@ -120,6 +120,7 @@ public class EditSession {
             FileSize = fi.Exists ? fi.Length : 0,
             FileLastWrite = fi.Exists ? fi.LastWriteTimeUtc : default,
             Host = host,
+            Chapters = chapters,
             Item = new MediaItem {
                 Id = item.Id,
                 Name = item.Name,

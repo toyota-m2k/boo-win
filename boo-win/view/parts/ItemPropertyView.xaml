@@ -21,11 +21,12 @@
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="RadioButton">
-                            <Grid x:Name="RootGrid"
-                                  Background="{ThemeResource ToggleButtonBackground}"
-                                  BorderBrush="{ThemeResource ToggleButtonBorderBrush}"
-                                  BorderThickness="1"
-                                  CornerRadius="4">
+                            <Grid 
+                                x:Name="RootGrid"
+                                Background="{ThemeResource ToggleButtonBackground}"
+                                BorderBrush="{ThemeResource ToggleButtonBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="4">
                                 <VisualStateManager.VisualStateGroups>
                                     <VisualStateGroup x:Name="CommonStates">
                                         <VisualState x:Name="Normal"/>
@@ -58,13 +59,14 @@
                                     </VisualStateGroup>
                                 </VisualStateManager.VisualStateGroups>
                                 <Border x:Name="StateOverlay" Background="Transparent" CornerRadius="3"/>
-                                <ContentPresenter x:Name="ContentArea"
-                                                  Content="{TemplateBinding Content}"
-                                                  ContentTemplate="{TemplateBinding ContentTemplate}"
-                                                  Padding="{TemplateBinding Padding}"
-                                                  Foreground="{ThemeResource ToggleButtonForeground}"
-                                                  HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                                  VerticalContentAlignment="Center"/>
+                                <ContentPresenter 
+                                    x:Name="ContentArea"
+                                    Content="{TemplateBinding Content}"
+                                    ContentTemplate="{TemplateBinding ContentTemplate}"
+                                    Padding="{TemplateBinding Padding}"
+                                    Foreground="{ThemeResource ToggleButtonForeground}"
+                                    HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                    VerticalContentAlignment="Center"/>
                             </Grid>
                         </ControlTemplate>
                     </Setter.Value>
@@ -97,9 +99,10 @@
                 >
                 <DropDownButton.Flyout>
                     <Flyout x:Name="categoryFlyout" Placement="BottomEdgeAlignedLeft">
-                        <ListView ItemsSource="{x:Bind ViewModel.ItemPropertyModel.CategoryList.Value, Mode=OneWay}" SelectionMode="Single" MaxHeight="400"
-                                                  SelectedItem="{x:Bind ViewModel.ItemPropertyModel.Category.Value, Mode=TwoWay}"
-                                                  SelectionChanged="OnCategorySelectionChanged">
+                        <ListView 
+                            ItemsSource="{x:Bind ViewModel.ItemPropertyModel.CategoryList.Value, Mode=OneWay}" SelectionMode="Single" MaxHeight="400"
+                            SelectedItem="{x:Bind ViewModel.ItemPropertyModel.Category.Value, Mode=TwoWay}"
+                            SelectionChanged="OnCategorySelectionChanged">
                             <ListView.ItemTemplate>
                                 <DataTemplate x:DataType="model:ICategory">
                                     <StackPanel Orientation="Horizontal" Spacing="10">
@@ -116,9 +119,10 @@
         </StackPanel>
         <StackPanel Orientation="Vertical" Spacing="6" Visibility="{x:Bind ViewModel.IsRatingSupported.Value, Mode=OneWay}">
             <TextBlock Text="Rating" Style="{StaticResource SectionHeaderStyle}"/>
-            <RadioButtons x:Name="Rating" IsEnabled="{x:Bind ViewModel.CanEditRating.Value, Mode=OneWay}"
-                          MaxColumns="5"
-                          SelectedIndex="{x:Bind ViewModel.ItemPropertyModel.Rating.Value, Mode=TwoWay, Converter={StaticResource IntIndexConverter}, ConverterParameter=1}">
+            <RadioButtons 
+                x:Name="Rating" IsEnabled="{x:Bind ViewModel.CanEditRating.Value, Mode=OneWay}"
+                MaxColumns="5"
+                SelectedIndex="{x:Bind ViewModel.ItemPropertyModel.Rating.Value, Mode=TwoWay, Converter={StaticResource IntIndexConverter}, ConverterParameter=1}">
                 <RadioButton Style="{StaticResource ToggleRadioButtonStyle}" ToolTipService.ToolTip="1"><FontIcon Glyph="&#xF146;" FontSize="14"/></RadioButton>
                 <RadioButton Style="{StaticResource ToggleRadioButtonStyle}" ToolTipService.ToolTip="2"><FontIcon Glyph="&#xF147;" FontSize="14"/></RadioButton>
                 <RadioButton Style="{StaticResource ToggleRadioButtonStyle}" ToolTipService.ToolTip="3"><FontIcon Glyph="&#xF148;" FontSize="14"/></RadioButton>
@@ -129,9 +133,10 @@
 
         <StackPanel Orientation="Vertical" Spacing="6" Visibility="{x:Bind ViewModel.IsMarkSupported.Value, Mode=OneWay}">
             <TextBlock Text="Mark" Style="{StaticResource SectionHeaderStyle}"/>
-            <RadioButtons x:Name="Mark" IsEnabled="{x:Bind ViewModel.CanEditMark.Value, Mode=OneWay}"
-                          MaxColumns="4"
-                          SelectedIndex="{x:Bind ViewModel.ItemPropertyModel.Mark.Value, Mode=TwoWay, Converter={StaticResource IntIndexConverter}, ConverterParameter=0}">
+            <RadioButtons 
+                x:Name="Mark" IsEnabled="{x:Bind ViewModel.CanEditMark.Value, Mode=OneWay}"
+                MaxColumns="4"
+                SelectedIndex="{x:Bind ViewModel.ItemPropertyModel.Mark.Value, Mode=TwoWay, Converter={StaticResource IntIndexConverter}, ConverterParameter=0}">
                 <RadioButton Style="{StaticResource ToggleRadioButtonStyle}" ToolTipService.ToolTip="None"><FontIcon Glyph="&#xE739;" FontSize="14"/></RadioButton>
                 <RadioButton Style="{StaticResource ToggleRadioButtonStyle}" ToolTipService.ToolTip="1"><FontIcon Glyph="&#xE734;" FontSize="14"/></RadioButton>
                 <RadioButton Style="{StaticResource ToggleRadioButtonStyle}" ToolTipService.ToolTip="2"><FontIcon Glyph="&#xE81B;" FontSize="14"/></RadioButton>
