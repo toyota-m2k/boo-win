@@ -63,7 +63,7 @@
         <Button Style="{StaticResource ToolIconButtonStyle}" Click="OnShowLogClick"
                 HorizontalAlignment="Right" Margin="24,12,24,0"
                 ToolTipService.ToolTip="Show Log" AutomationProperties.Name="Show Log">
-            <FontIcon Glyph="&#xE8A5;" FontSize="16"/>
+            <FontIcon Glyph="&#xE9D9;" FontSize="16"/>
         </Button>
         <ScrollViewer Grid.Row="1"
             HorizontalScrollBarVisibility="Auto"
