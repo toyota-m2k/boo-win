@@ -42,7 +42,7 @@ ButlerDeck は BooTube プロトコル（REST API）に対応したサーバー�
 | アプリ | プラットフォーム | 説明 |
 |---|---|---|
 | [BooDroid](https://github.com/toyota-m2k/boodroid) | Android | Android 版プレーヤーアプリ |
-| [BooTauri2](https://github.com/toyota-m2k/boo-tauri2) | Mac / iOS | クロスプラットフォーム版プレーヤー |
+| [BooTauri2](https://github.com/toyota-m2k/boo-tauri2) | Windows / Mac / iOS / Android | クロスプラットフォーム版プレーヤー（Experimental） |
 
 ## 動作環境
 

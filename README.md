@@ -42,7 +42,7 @@ These player apps connect to the same servers.
 | App | Platform | Description |
 |---|---|---|
 | [BooDroid](https://github.com/toyota-m2k/boodroid) | Android | Player app for Android |
-| [BooTauri2](https://github.com/toyota-m2k/boo-tauri2) | Mac / iOS | Cross-platform player |
+| [BooTauri2](https://github.com/toyota-m2k/boo-tauri2) | Windows / Mac / iOS / Android | Cross-platform player (experimental) |
 
 ## Requirements
 
