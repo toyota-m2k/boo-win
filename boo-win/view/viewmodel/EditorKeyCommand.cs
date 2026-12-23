@@ -81,7 +81,8 @@ public class EditorKeyCommand {
             CHAPTER_NEXT,
             CHAPTER_PREV,
             //CHECKED_SET,
-
+            TOGGLE_FULLSCREEN,
+            EXIT_FULLSCREEN,
             HELP
         }
     }
@@ -119,6 +120,8 @@ public class EditorKeyCommand {
             CMD(ID.TRIM_SET_START, "Cut to Start", "Cut range from curren position to start.", playerModel.CutToStart),
             CMD(ID.TRIM_SET_END, "Cut to End", "Cut range from curent position to end.", playerModel.CutToEnd),
 
+            CMD(ID.TOGGLE_FULLSCREEN, "Toggle Fullscreen", "Toggle fullscreen <-> normal mode.", playerModel.ToggleFullscreenCommand),
+            CMD(ID.EXIT_FULLSCREEN, "Exit Fullscreen", "Exit fullscreen mode to normal mode.", playerModel.ExitFullscreenCommand),
             CMD(ID.HELP, "Help", "Show Key Command Help", playerModel.HelpCommand)
             );
 
@@ -166,6 +169,8 @@ public class EditorKeyCommand {
 
         AssignControlKeyCommand(ID.CHAPTER_UNDO, VirtualKey.Z);
         AssignControlShiftKeyCommand(ID.CHAPTER_REDO, VirtualKey.Z);
+        AssignSingleKeyCommand(ID.TOGGLE_FULLSCREEN, VirtualKey.F11);
+        AssignSingleKeyCommand(ID.EXIT_FULLSCREEN, VirtualKey.Escape);
         AssignSingleKeyCommand(ID.HELP, VirtualKey.F1);
 
     }

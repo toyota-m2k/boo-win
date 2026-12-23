@@ -306,7 +306,7 @@
                         <FontIcon Glyph="&#xE786;" FontSize="16"/>
                     </ToggleButton>
                     <ToggleButton Style="{StaticResource ToolIconToggleButtonStyle}"
-                                  IsChecked="{x:Bind ViewModel.IsPropertiesVisible.Value, Mode=TwoWay}"
+                                  IsChecked="{x:Bind ViewModel.ShowPropertyPanel.Value, Mode=TwoWay}"
                                   ToolTipService.ToolTip="Properties" AutomationProperties.Name="Properties">
                         <FontIcon Glyph="&#xE946;" FontSize="16"/>
                     </ToggleButton>

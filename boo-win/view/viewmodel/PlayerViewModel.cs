@@ -105,6 +105,8 @@ public class PlayerViewModel {
     public ReactiveCommand PrevItemCommand { get; } = new();
     public ReactiveCommand<long> PlayerSeekToCommand { get; } = new();
     public ReactiveCommand<long> RelativePlayerSeekCommand { get; } = new();
+    public ReactiveCommand ExitFullscreenCommand { get; } = new();
+    public ReactiveCommand ToggleFullscreenCommand { get; } = new();
     public ReactiveCommand HelpCommand { get; } = new();
     public EditorKeyCommand KeyCommandManager { get; }
 
