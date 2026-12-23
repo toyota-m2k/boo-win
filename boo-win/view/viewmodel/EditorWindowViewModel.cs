@@ -37,6 +37,7 @@ public class EditorWindowViewModel : IItemService {
 
     public ReactiveCommand ExitEditorCommand { get; } = new();
     //public EditorKeyCommand KeyCommandManager { get; }
+    public ReactiveCommand ShowLogCommand { get; } = new();
 
     #endregion
 
@@ -65,6 +66,7 @@ public class EditorWindowViewModel : IItemService {
         ConvertModel.SaveAsCommand.Subscribe(SaveAsAsync);
         ConvertModel.SetupFFMpegPathCommand.Subscribe(SetupFFMpegPath);
         ConvertModel.AnalyzeCommand.Subscribe(AnalyzeMedia);
+        ShowLogCommand.Subscribe(App.ShowLogWindow);
         WindowTitle = TargetItem.Select(item => {
             var name = item?.Name;
             return string.IsNullOrEmpty(name) ? "ButlerDeck" : $"ButlerDeck - {name}";

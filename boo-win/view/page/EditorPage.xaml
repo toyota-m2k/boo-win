@@ -25,10 +25,6 @@
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
-            <Button Click="OnShowLogClick" Grid.ColumnSpan="2" HorizontalAlignment="Right" Margin="12,8"
-                    ToolTipService.ToolTip="Show Log" AutomationProperties.Name="Show Log">
-                <FontIcon Glyph="&#xE9D9;" FontSize="16"/>
-            </Button>
             <parts:PlayerView
                 Grid.Row="1"
                 Grid.Column="0" 
