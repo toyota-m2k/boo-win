@@ -44,22 +44,23 @@ public sealed partial class PlayerPage : Page {
         _ = ViewModel.Prepare();
         ViewModel.PlayerModel.KeyCommandManager.Attach(FocusCatcher);
 
-        Disposer.Add(ViewModel.SelectedItem.Subscribe(item => {
-            if (item != null) {
-                PlaylistView.ScrollIntoView(item);
-            }
-        }))
-        .Add(ViewModel.IsPlayerOnly.Subscribe(isPlayerOnly => {
-            var appWindow = App.GetService<IPageService>().Window?.AppWindow;
-            appWindow?.SetPresenter(
-                isPlayerOnly
-                    ? AppWindowPresenterKind.FullScreen
-                    : AppWindowPresenterKind.Default);
-        }))
-        .Add(GenericDisposable.Create(() => {
-            ViewModel.PlayerModel.KeyCommandManager.Attach(FocusCatcher);
-            return () => ViewModel.PlayerModel.KeyCommandManager.Disable();
-        }));
+        Disposer
+            .Add(ViewModel.SelectedItem.Subscribe(item => {
+                if (item != null) {
+                    PlaylistView.ScrollIntoView(item);
+                }
+            }))
+            .Add(ViewModel.IsPlayerOnly.Subscribe(isPlayerOnly => {
+                var appWindow = App.GetService<IPageService>().Window?.AppWindow;
+                appWindow?.SetPresenter(
+                    isPlayerOnly
+                        ? AppWindowPresenterKind.FullScreen
+                        : AppWindowPresenterKind.Default);
+            }))
+            .Add(GenericDisposable.Create(() => {
+                ViewModel.PlayerModel.KeyCommandManager.Attach(FocusCatcher);
+                return () => ViewModel.PlayerModel.KeyCommandManager.Disable();
+            }));
         
     }
 
