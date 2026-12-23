@@ -27,8 +27,8 @@ public sealed partial class PlayerPage : Page {
     }
 
     private void OnEscapeInvoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args) {
-        if (ViewModel.IsPlayerOnly.Value) {
-            ViewModel.IsPlayerOnly.Value = false;
+        if (ViewModel.IsFullscreen.Value) {
+            ViewModel.IsFullscreen.Value = false;
             args.Handled = true;
         }
     }
@@ -50,7 +50,7 @@ public sealed partial class PlayerPage : Page {
                     PlaylistView.ScrollIntoView(item);
                 }
             }))
-            .Add(ViewModel.IsPlayerOnly.Subscribe(isPlayerOnly => {
+            .Add(ViewModel.IsFullscreen.Subscribe(isPlayerOnly => {
                 var appWindow = App.GetService<IPageService>().Window?.AppWindow;
                 appWindow?.SetPresenter(
                     isPlayerOnly

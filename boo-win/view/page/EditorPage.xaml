@@ -46,7 +46,7 @@
             <parts:EditorPanel
                 Grid.Row="1"
                 Grid.Column="1" 
-                Width="300"
+                Width="310"
                 BorderThickness="1,0,0,0"
                 BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
                 Background="{ThemeResource LayerFillColorDefaultBrush}"

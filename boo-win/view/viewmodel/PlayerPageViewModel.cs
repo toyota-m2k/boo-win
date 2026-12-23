@@ -82,10 +82,10 @@ public class PlayerPageViewModel
     #endregion
 
     #region View Mode
-    public ReactiveProperty<bool> IsPlayerOnly { get; } = new(false);
+    public ReactiveProperty<bool> IsFullscreen { get; } = new(false);
     public ReactiveProperty<bool> IsPropertiesVisible { get; } = new(false);
 
-    public void TogglePlayerOnly() => IsPlayerOnly.Value = !IsPlayerOnly.Value;
+    public void ToggleFullscreen() => IsFullscreen.Value = !IsFullscreen.Value;
 
     #endregion
 
@@ -117,7 +117,7 @@ public class PlayerPageViewModel
         FilterModel = new FilterViewModel(_clientService);
         SortViewModel = new SortViewModel(_clientService);
 
-        IsPlayerOnly.Subscribe(v => {
+        IsFullscreen.Subscribe(v => {
             if (v) {
                 // Player Only モードになったら、ItemPropertyも非表示にする。
                 IsPropertiesVisible.Value = false;
