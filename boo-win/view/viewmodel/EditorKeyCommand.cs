@@ -85,41 +85,41 @@ public class EditorKeyCommand {
             HELP
         }
     }
-    public EditorKeyCommand(EditorWindowViewModel viewModel) {
+    public EditorKeyCommand(PlayerViewModel playerModel) {
         Manager.RegisterCommand(
-            CMD(ID.PLAY, "Play", "Play the media", viewModel.PlayerModel.PlayCommand),
-            CMD(ID.PAUSE, "Pause", "Pause the media", viewModel.PlayerModel.PauseCommand),
-            CMD(ID.TOGGLE_PLAY, "Toggle Play/Pause", "Toggle between play and pause", viewModel.PlayerModel.TogglePlay),
-            REP_CMD(ID.SEEK_FORWARD_0_2, "Seek Forward 0.2s", "Seek forward by 0.2 seconds", () => viewModel.PlayerModel.SeekRelative(200)),
-            REP_CMD(ID.SEEK_FORWARD_1, "Seek Forward 1s", "Seek forward by 1 second", () => viewModel.PlayerModel.SeekRelative(1000)),
-            REP_CMD(ID.SEEK_FORWARD_5, "Seek Forward 5s", "Seek forward by 5 seconds", () => viewModel.PlayerModel.SeekRelative(5000)),
-            REP_CMD(ID.SEEK_FORWARD_10, "Seek Forward 10s", "Seek forward by 10 seconds", () => viewModel.PlayerModel.SeekRelative(10000)),
-            REP_CMD(ID.SEEK_BACK_0_2, "Seek Back 0.2s", "Seek backward by 0.2 seconds", () => viewModel.PlayerModel.SeekRelative(-200)),
-            REP_CMD(ID.SEEK_BACK_1, "Seek Back 1s", "Seek backward by 1 second", () => viewModel.PlayerModel.SeekRelative(-1000)),
-            REP_CMD(ID.SEEK_BACK_5, "Seek Back 5s", "Seek backward by 5 seconds", () => viewModel.PlayerModel.SeekRelative(-5000)),
-            REP_CMD(ID.SEEK_BACK_10, "Seek Back 10s", "Seek backward by 10 seconds", () => viewModel.PlayerModel.SeekRelative(-10000)),
-            CMD(ID.SEEK_HEAD, "Seek Head", "Seek to the beginning of the media", () => viewModel.PlayerModel.PlayerSeekToCommand.Execute(0)),
+            CMD(ID.PLAY, "Play", "Play the media", playerModel.PlayCommand),
+            CMD(ID.PAUSE, "Pause", "Pause the media", playerModel.PauseCommand),
+            CMD(ID.TOGGLE_PLAY, "Toggle Play/Pause", "Toggle between play and pause", playerModel.TogglePlay),
+            REP_CMD(ID.SEEK_FORWARD_0_2, "Seek Forward 0.2s", "Seek forward by 0.2 seconds", () => playerModel.SeekRelative(200)),
+            REP_CMD(ID.SEEK_FORWARD_1, "Seek Forward 1s", "Seek forward by 1 second", () => playerModel.SeekRelative(1000)),
+            REP_CMD(ID.SEEK_FORWARD_5, "Seek Forward 5s", "Seek forward by 5 seconds", () => playerModel.SeekRelative(5000)),
+            REP_CMD(ID.SEEK_FORWARD_10, "Seek Forward 10s", "Seek forward by 10 seconds", () => playerModel.SeekRelative(10000)),
+            REP_CMD(ID.SEEK_BACK_0_2, "Seek Back 0.2s", "Seek backward by 0.2 seconds", () => playerModel.SeekRelative(-200)),
+            REP_CMD(ID.SEEK_BACK_1, "Seek Back 1s", "Seek backward by 1 second", () => playerModel.SeekRelative(-1000)),
+            REP_CMD(ID.SEEK_BACK_5, "Seek Back 5s", "Seek backward by 5 seconds", () => playerModel.SeekRelative(-5000)),
+            REP_CMD(ID.SEEK_BACK_10, "Seek Back 10s", "Seek backward by 10 seconds", () => playerModel.SeekRelative(-10000)),
+            CMD(ID.SEEK_HEAD, "Seek Head", "Seek to the beginning of the media", () => playerModel.PlayerSeekToCommand.Execute(0)),
 
-            CNT_CMD(ID.CONTINUOUS_HIGH_SPEED, "High Speed", "", () => viewModel.PlayerModel.PlaySpeedCommand.Execute(2), brk: () => viewModel.PlayerModel.PlaySpeedCommand.Execute(1)),
-            CNT_CMD(ID.CONTINUOUS_SUPER_HIGH_SPEED, "Super High Speed", "Play in superr high speed mode during key pressed.", viewModel.PlayerModel.StartSuperHighSpeedPlay, brk: viewModel.PlayerModel.StopSuperHighSpeedPlay),
-            CMD(ID.TOGGLE_REPEAT_SEEK_FORWORD_1, "Toggle Super High Speed", "Toggle super high speed mode.", viewModel.PlayerModel.ToggleSuperHighSpeedMode),
+            CNT_CMD(ID.CONTINUOUS_HIGH_SPEED, "High Speed", "", () => playerModel.PlaySpeedCommand.Execute(2), brk: () => playerModel.PlaySpeedCommand.Execute(1)),
+            CNT_CMD(ID.CONTINUOUS_SUPER_HIGH_SPEED, "Super High Speed", "Play in superr high speed mode during key pressed.", playerModel.StartSuperHighSpeedPlay, brk: playerModel.StopSuperHighSpeedPlay),
+            CMD(ID.TOGGLE_REPEAT_SEEK_FORWORD_1, "Toggle Super High Speed", "Toggle super high speed mode.", playerModel.ToggleSuperHighSpeedMode),
 
-            CMD(ID.CHAPTER_NEXT, "Next Chapter", "Go to the next chapter", viewModel.PlayerModel.ChapterModel.NextChapterCommand),
-            CMD(ID.CHAPTER_PREV, "Prev Chapter", "Go to the previous chapter", viewModel.PlayerModel.ChapterModel.PrevChapterCommand),
-            CMD(ID.CHAPTER_ADD, "Add Chapter", "Add a new chapter", viewModel.PlayerModel.ChapterModel.AddChapterCommand),
-            CMD(ID.CHAPTER_REMOVE, "Remove Chapter", "Add a new chapter", viewModel.PlayerModel.ChapterModel.RemoveChapterCommand),
-            CMD(ID.CHAPTER_TOGGLE, "Toggle Chapter", "Toggle chapter enabled state.", viewModel.PlayerModel.ChapterModel.ToggleSkipChapterCommand),
-            CMD(ID.CHAPTER_UNDO, "Undo", "Undo chapter editing", viewModel.PlayerModel.ChapterModel.UndoCommand),
-            CMD(ID.CHAPTER_REDO, "Redo", "Redo chapter editing", viewModel.PlayerModel.ChapterModel.RedoCommand),
+            CMD(ID.CHAPTER_NEXT, "Next Chapter", "Go to the next chapter", playerModel.ChapterModel.NextChapterCommand),
+            CMD(ID.CHAPTER_PREV, "Prev Chapter", "Go to the previous chapter", playerModel.ChapterModel.PrevChapterCommand),
+            CMD(ID.CHAPTER_ADD, "Add Chapter", "Add a new chapter", playerModel.ChapterModel.AddChapterCommand),
+            CMD(ID.CHAPTER_REMOVE, "Remove Chapter", "Add a new chapter", playerModel.ChapterModel.RemoveChapterCommand),
+            CMD(ID.CHAPTER_TOGGLE, "Toggle Chapter", "Toggle chapter enabled state.", playerModel.ChapterModel.ToggleSkipChapterCommand),
+            CMD(ID.CHAPTER_UNDO, "Undo", "Undo chapter editing", playerModel.ChapterModel.UndoCommand),
+            CMD(ID.CHAPTER_REDO, "Redo", "Redo chapter editing", playerModel.ChapterModel.RedoCommand),
 
-            CMD(ID.CHAPTER_SET_BEGIN, "Begin Cutting Range", "Begin cutting range from current position", viewModel.PlayerModel.BeginCuttingRange),
-            CMD(ID.CHAPTER_SET_COMMIT, "Commit Cutting Range", "Commit cutting range to current position", viewModel.PlayerModel.CommitCuttingRange),
-            CMD(ID.CHAPTER_SET_CANCEL, "Cancel Cutting Range", "Cancel cutting range", viewModel.PlayerModel.CancelCuttingRange),
+            CMD(ID.CHAPTER_SET_BEGIN, "Begin Cutting Range", "Begin cutting range from current position", playerModel.BeginCuttingRange),
+            CMD(ID.CHAPTER_SET_COMMIT, "Commit Cutting Range", "Commit cutting range to current position", playerModel.CommitCuttingRange),
+            CMD(ID.CHAPTER_SET_CANCEL, "Cancel Cutting Range", "Cancel cutting range", playerModel.CancelCuttingRange),
 
-            CMD(ID.TRIM_SET_START, "Cut to Start", "Cut range from curren position to start.", viewModel.PlayerModel.CutToStart),
-            CMD(ID.TRIM_SET_END, "Cut to End", "Cut range from curent position to end.", viewModel.PlayerModel.CutToEnd),
+            CMD(ID.TRIM_SET_START, "Cut to Start", "Cut range from curren position to start.", playerModel.CutToStart),
+            CMD(ID.TRIM_SET_END, "Cut to End", "Cut range from curent position to end.", playerModel.CutToEnd),
 
-            CMD(ID.HELP, "Help", "Show Key Command Help", viewModel.HelpCommand)
+            CMD(ID.HELP, "Help", "Show Key Command Help", playerModel.HelpCommand)
             );
 
         AssignSingleKeyCommand(ID.SEEK_FORWARD_0_2, VirtualKey.Right);

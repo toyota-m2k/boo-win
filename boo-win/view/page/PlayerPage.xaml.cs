@@ -35,17 +35,22 @@ public sealed partial class PlayerPage : Page {
     protected override void OnNavigatedFrom(NavigationEventArgs e) {
         base.OnNavigatedFrom(e);
         ViewModel.Save();
+        Disposer.Dispose();
     }
     protected override void OnNavigatedTo(NavigationEventArgs e) {
         base.OnNavigatedTo(e);
         _ = ViewModel.Prepare();
+        ViewModel.PlayerModel.KeyCommandManager.Attach(FocusCatcher);
 
         Disposer.Add(
             ViewModel.SelectedItem.Subscribe(item => {
-                if (item!=null) { 
+                if (item != null) {
                     PlaylistView.ScrollIntoView(item);
                 }
-            }));
+            }))
+            .Add(
+                GenericDisposable.Create(ViewModel.PlayerModel.KeyCommandManager.Disable)
+            );
         
     }
 

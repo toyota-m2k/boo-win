@@ -1,4 +1,5 @@
-﻿using System;
+﻿using io.github.toyota32k.BooLib.Utils;
+using System;
 using System.Text.Json.Serialization;
 
 namespace BooWin.model; 
@@ -39,6 +40,8 @@ public class NumberOrStringConverter : JsonConverter<string> {
 }
 
 public class MediaItem : IMediaItem {
+    static UtLog Logger = new UtLog("MediaItem");
+
     [JsonPropertyName("id")]
     [JsonConverter(typeof(NumberOrStringConverter))]
     public string Id { get; set; } = "";
@@ -81,7 +84,17 @@ public class MediaItem : IMediaItem {
     public string CategoryName { get; set; } = "";
 
     [JsonIgnore]
-    public DateTimeOffset Date => DateTimeOffset.FromUnixTimeMilliseconds(DateInUnixTime);
+    //public DateTimeOffset Date => DateTimeOffset.FromUnixTimeMilliseconds(DateInUnixTime);
+    public DateTimeOffset Date {
+        get {
+            try {
+                return DateTimeOffset.FromUnixTimeMilliseconds(DateInUnixTime);
+            } catch(Exception e) {
+                Logger.Error(e, $"id={Id}, name={Name}, unixTime={DateInUnixTime}");
+                return DateTimeOffset.MinValue;
+            }
+        }
+    }
     [JsonIgnore]
     public MediaType MediaType => MediaTypeFromString(Media);
 

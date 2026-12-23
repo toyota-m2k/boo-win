@@ -105,6 +105,9 @@ public class PlayerViewModel {
     public ReactiveCommand PrevItemCommand { get; } = new();
     public ReactiveCommand<long> PlayerSeekToCommand { get; } = new();
     public ReactiveCommand<long> RelativePlayerSeekCommand { get; } = new();
+    public ReactiveCommand HelpCommand { get; } = new();
+    public EditorKeyCommand KeyCommandManager { get; }
+
 
     #endregion
 
@@ -253,6 +256,13 @@ public class PlayerViewModel {
 
         mControlPanelTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
         mControlPanelTimer.Tick += OnControlPanelTimerTick;
+
+        KeyCommandManager = new(this);
+        HelpCommand.Subscribe(() => {
+            _pageService.DispatcherQueue?.TryEnqueue(async () => {
+                await _dialogService.ShowMessage("Key Map", KeyCommandManager.Help());
+            });
+        });
     }
 
 

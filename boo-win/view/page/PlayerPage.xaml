@@ -65,7 +65,7 @@
             </ResourceDictionary>
         </Page.Resources>
 
-    <Grid>
+    <Grid x:Name="FocusCatcher" Background="Transparent">
         <VisualStateManager.VisualStateGroups>
             <VisualStateGroup x:Name="LayoutModes">
                 <VisualState x:Name="PlayerOnly">
