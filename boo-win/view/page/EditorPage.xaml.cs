@@ -34,20 +34,16 @@ public sealed partial class EditorPage : Page {
         };
     }
 
-    private void OnShowLogClick(object sender, RoutedEventArgs e) {
-        App.ShowLogWindow();
-    }
-
     protected override void OnNavigatedTo(NavigationEventArgs e) {
         base.OnNavigatedTo(e);
         if (e.Parameter is EditorWindow window) {
             OwnerWindow = window;
-            ViewModel?.KeyCommandManager.Attach(FocusCatcher);
+            ViewModel?.PlayerModel.KeyCommandManager.Attach(FocusCatcher);
         }
     }
 
     protected override void OnNavigatedFrom(NavigationEventArgs e) {
         base.OnNavigatedFrom(e);
-        ViewModel?.KeyCommandManager.Disable();
+        ViewModel?.PlayerModel.KeyCommandManager.Disable();
     }
 }

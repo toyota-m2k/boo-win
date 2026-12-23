@@ -204,7 +204,6 @@
                 </Button>
                 <ToggleButton 
                     Style="{StaticResource PanelIconToggleButtonStyle}"
-                    Visibility="{x:Bind ViewModel.ForEditor, Mode=OneWay, Converter={StaticResource NegBoolVisibilityConverter}}"
                     IsChecked="{x:Bind ViewModel.ControlPanelPinned.Value, Mode=TwoWay}"
                     ToolTipService.ToolTip="Pin Control Panel" AutomationProperties.Name="Pin Control Panel">
                     <FontIcon Glyph="&#xE718;" FontSize="16"/>

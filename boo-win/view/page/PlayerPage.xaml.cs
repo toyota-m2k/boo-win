@@ -1,7 +1,11 @@
+using BooWin.DI.contract;
 using BooWin.view.viewmodel;
 using io.github.toyota32k.BooLib.Utils;
+using Microsoft.UI.Windowing;
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Navigation;
 using System;
 
@@ -18,33 +22,51 @@ public sealed partial class PlayerPage : Page {
     public PlayerPage() {
         ViewModel = App.GetService<PlayerPageViewModel>();
         InitializeComponent();
+        FocusCatcher.PointerPressed += (s, e) => {
+            FocusCatcher.Focus(FocusState.Pointer);
+            e.Handled = true;
+        };
+    }
+
+    private void OnFocusCatcherLosingFocus(UIElement sender, LosingFocusEventArgs e) {
+        if (e.NewFocusedElement != null || !FocusCatcher.IsLoaded) return;
+
+        for (var current = e.OldFocusedElement;
+             current != null && current != FocusCatcher;
+             current = VisualTreeHelper.GetParent(current)) {
+            if (current is UIElement { Visibility: Visibility.Collapsed }) {
+                // Redirect before focus is cleared so the pending KeyUp stays on this page.
+                if (!e.TrySetNewFocusedElement(FocusCatcher)) {
+                    new UtLog("PlayerPage").Error("Failed to redirect focus from collapsed content.");
+                }
+                return;
+            }
+        }
     }
 
     private void OnShowLogClick(object sender, Microsoft.UI.Xaml.RoutedEventArgs e) {
         App.ShowLogWindow();
     }
 
-    private void OnEscapeInvoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args) {
-        if (ViewModel.IsPlayerOnly.Value) {
-            ViewModel.IsPlayerOnly.Value = false;
-            args.Handled = true;
-        }
-    }
     private DisposableCollection Disposer = new DisposableCollection();
 
     protected override void OnNavigatedFrom(NavigationEventArgs e) {
         base.OnNavigatedFrom(e);
         ViewModel.Save();
+        Disposer.Dispose();
     }
     protected override void OnNavigatedTo(NavigationEventArgs e) {
         base.OnNavigatedTo(e);
         _ = ViewModel.Prepare();
-
-        Disposer.Add(
-            ViewModel.SelectedItem.Subscribe(item => {
-                if (item!=null) { 
+        Disposer
+            .Add(ViewModel.SelectedItem.Subscribe(item => {
+                if (item != null) {
                     PlaylistView.ScrollIntoView(item);
                 }
+            }))
+            .Add(GenericDisposable.Create(() => {
+                ViewModel.PlayerModel.KeyCommandManager.Attach(FocusCatcher);
+                return () => ViewModel.PlayerModel.KeyCommandManager.Disable();
             }));
         
     }

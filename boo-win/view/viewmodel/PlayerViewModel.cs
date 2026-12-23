@@ -2,6 +2,7 @@
 using BooWin.model;
 using io.github.toyota32k.BooLib.Media;
 using io.github.toyota32k.BooLib.Utils;
+using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Reactive.Bindings;
 using System;
@@ -91,7 +92,7 @@ public class PlayerViewModel {
     public ReactiveProperty<bool> ContinuousPlayback { get; } = new(true);      // 連続再生 (<-- PlayerPageViewModel.SlideShow)
 
     public ReactiveProperty<RotationAngle> PlayerAngle { get; } = new(RotationAngle.None);
-
+    public ReactiveProperty<bool> IsFullscreen { get; } = new(false);
 
     #endregion
 
@@ -105,6 +106,11 @@ public class PlayerViewModel {
     public ReactiveCommand PrevItemCommand { get; } = new();
     public ReactiveCommand<long> PlayerSeekToCommand { get; } = new();
     public ReactiveCommand<long> RelativePlayerSeekCommand { get; } = new();
+    public ReactiveCommand ExitFullscreenCommand { get; } = new();
+    public ReactiveCommand ToggleFullscreenCommand { get; } = new();
+    public ReactiveCommand HelpCommand { get; } = new();
+    public EditorKeyCommand KeyCommandManager { get; }
+
 
     #endregion
 
@@ -248,13 +254,41 @@ public class PlayerViewModel {
         });
 
         IsControlPanelVisible = Observable.CombineLatest(
-            PlayerState, ControlPanelPinned, ControlPanelActivatedByMouse, (state, pinned, activated) => ForEditor || state!=MediaPlayerState.NONE && (state== MediaPlayerState.PAUSED || pinned || activated)
+            PlayerState, ControlPanelPinned, ControlPanelActivatedByMouse, (state, pinned, activated) => state!=MediaPlayerState.NONE && (state== MediaPlayerState.PAUSED || pinned || activated)
         ).ToReadOnlyReactiveProperty();
 
         mControlPanelTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
         mControlPanelTimer.Tick += OnControlPanelTimerTick;
+
+        ToggleFullscreenCommand.Subscribe(() => {
+            IsFullscreen.Value = !IsFullscreen.Value;
+            SetFullscreenMode(IsFullscreen.Value);
+        });
+        ExitFullscreenCommand.Subscribe(() => {
+            if (IsFullscreen.Value == true) {
+                IsFullscreen.Value = false;
+                SetFullscreenMode(false);
+            }
+        });
+
+        KeyCommandManager = new(this);
+        HelpCommand.Subscribe(() => {
+            _pageService.DispatcherQueue?.TryEnqueue(async () => {
+                await _dialogService.ShowMessage("Key Map", KeyCommandManager.Help());
+            });
+        });
     }
 
+    private void SetFullscreenMode(bool full) {
+        var appWindow = _pageService.Window?.AppWindow;
+        if (appWindow != null) {
+            appWindow.SetPresenter(
+                full
+                ? AppWindowPresenterKind.FullScreen
+                : AppWindowPresenterKind.Default);
+        }
+
+    }
 
     public void OnNaturalDurationChanged(MediaPlaybackSession sender, object args) {
         var dur = sender.NaturalDuration;

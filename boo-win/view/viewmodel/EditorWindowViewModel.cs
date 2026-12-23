@@ -36,8 +36,8 @@ public class EditorWindowViewModel : IItemService {
     #region Commands
 
     public ReactiveCommand ExitEditorCommand { get; } = new();
-    public ReactiveCommand HelpCommand { get; } = new ReactiveCommand();
-    public EditorKeyCommand KeyCommandManager { get; }
+    //public EditorKeyCommand KeyCommandManager { get; }
+    public ReactiveCommand ShowLogCommand { get; } = new();
 
     #endregion
 
@@ -66,12 +66,11 @@ public class EditorWindowViewModel : IItemService {
         ConvertModel.SaveAsCommand.Subscribe(SaveAsAsync);
         ConvertModel.SetupFFMpegPathCommand.Subscribe(SetupFFMpegPath);
         ConvertModel.AnalyzeCommand.Subscribe(AnalyzeMedia);
+        ShowLogCommand.Subscribe(App.ShowLogWindow);
         WindowTitle = TargetItem.Select(item => {
             var name = item?.Name;
             return string.IsNullOrEmpty(name) ? "ButlerDeck" : $"ButlerDeck - {name}";
         }).ToReadOnlyReactivePropertySlim<string>();
-        HelpCommand.Subscribe(KeyCommandHelp);
-        KeyCommandManager = new EditorKeyCommand(this);
     }
 
     /**
@@ -289,15 +288,6 @@ public class EditorWindowViewModel : IItemService {
         }
     }
 
-    #endregion
-
-    #region Key Command
-    /**
-     * キーコマンドのヘルプを表示する
-     */
-    private async void KeyCommandHelp() {
-        await _dialogService.ShowMessage("Key Map", KeyCommandManager.Help());
-    }
     #endregion
 
 }

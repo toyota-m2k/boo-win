@@ -42,7 +42,7 @@ These player apps connect to the same servers.
 | App | Platform | Description |
 |---|---|---|
 | [BooDroid](https://github.com/toyota-m2k/boodroid) | Android | Player app for Android |
-| [BooTauri2](https://github.com/toyota-m2k/boo-tauri2) | Mac / iOS | Cross-platform player |
+| [BooTauri2](https://github.com/toyota-m2k/boo-tauri2) | Windows / Mac / iOS / Android | Cross-platform player (experimental) |
 
 ## Requirements
 
@@ -241,3 +241,7 @@ installer/              MSI / MSIX build scripts
 - [Win2D](https://github.com/microsoft/Win2D)
 - [ReactiveProperty](https://github.com/runceel/ReactiveProperty)
 - [Google APIs Client Library for .NET](https://github.com/googleapis/google-api-dotnet-client)
+
+## License
+
+ButlerDeck is released under the [GNU General Public License v3.0](LICENSE).
