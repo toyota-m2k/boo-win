@@ -2,6 +2,7 @@ using BooWin.DI.contract;
 using BooWin.view.viewmodel;
 using io.github.toyota32k.BooLib.Utils;
 using Microsoft.UI.Windowing;
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Navigation;
@@ -20,18 +21,16 @@ public sealed partial class PlayerPage : Page {
     public PlayerPage() {
         ViewModel = App.GetService<PlayerPageViewModel>();
         InitializeComponent();
+        FocusCatcher.PointerPressed += (s, e) => {
+            FocusCatcher.Focus(FocusState.Pointer);
+            e.Handled = true;
+        };
     }
 
     private void OnShowLogClick(object sender, Microsoft.UI.Xaml.RoutedEventArgs e) {
         App.ShowLogWindow();
     }
 
-    private void OnEscapeInvoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args) {
-        if (ViewModel.IsFullscreen.Value) {
-            ViewModel.IsFullscreen.Value = false;
-            args.Handled = true;
-        }
-    }
     private DisposableCollection Disposer = new DisposableCollection();
 
     protected override void OnNavigatedFrom(NavigationEventArgs e) {
@@ -49,13 +48,6 @@ public sealed partial class PlayerPage : Page {
                 if (item != null) {
                     PlaylistView.ScrollIntoView(item);
                 }
-            }))
-            .Add(ViewModel.IsFullscreen.Subscribe(isPlayerOnly => {
-                var appWindow = App.GetService<IPageService>().Window?.AppWindow;
-                appWindow?.SetPresenter(
-                    isPlayerOnly
-                        ? AppWindowPresenterKind.FullScreen
-                        : AppWindowPresenterKind.Default);
             }))
             .Add(GenericDisposable.Create(() => {
                 ViewModel.PlayerModel.KeyCommandManager.Attach(FocusCatcher);

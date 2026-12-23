@@ -2,6 +2,7 @@
 using BooWin.model;
 using io.github.toyota32k.BooLib.Media;
 using io.github.toyota32k.BooLib.Utils;
+using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Reactive.Bindings;
 using System;
@@ -91,7 +92,7 @@ public class PlayerViewModel {
     public ReactiveProperty<bool> ContinuousPlayback { get; } = new(true);      // 連続再生 (<-- PlayerPageViewModel.SlideShow)
 
     public ReactiveProperty<RotationAngle> PlayerAngle { get; } = new(RotationAngle.None);
-
+    public ReactiveProperty<bool> IsFullscreen { get; } = new(false);
 
     #endregion
 
@@ -259,6 +260,17 @@ public class PlayerViewModel {
         mControlPanelTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
         mControlPanelTimer.Tick += OnControlPanelTimerTick;
 
+        ToggleFullscreenCommand.Subscribe(() => {
+            IsFullscreen.Value = !IsFullscreen.Value;
+            SetFullscreenMode(IsFullscreen.Value);
+        });
+        ExitFullscreenCommand.Subscribe(() => {
+            if (IsFullscreen.Value == true) {
+                IsFullscreen.Value = false;
+                SetFullscreenMode(false);
+            }
+        });
+
         KeyCommandManager = new(this);
         HelpCommand.Subscribe(() => {
             _pageService.DispatcherQueue?.TryEnqueue(async () => {
@@ -267,6 +279,16 @@ public class PlayerViewModel {
         });
     }
 
+    private void SetFullscreenMode(bool full) {
+        var appWindow = _pageService.Window?.AppWindow;
+        if (appWindow != null) {
+            appWindow.SetPresenter(
+                full
+                ? AppWindowPresenterKind.FullScreen
+                : AppWindowPresenterKind.Default);
+        }
+
+    }
 
     public void OnNaturalDurationChanged(MediaPlaybackSession sender, object args) {
         var dur = sender.NaturalDuration;

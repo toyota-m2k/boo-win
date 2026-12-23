@@ -82,11 +82,8 @@ public class PlayerPageViewModel
     #endregion
 
     #region View Mode
-    public ReactiveProperty<bool> IsFullscreen { get; } = new(false);
     public ReactiveProperty<bool> ShowPropertyPanel{ get; } = new(false);
     public ReadOnlyReactiveProperty<bool> IsPropertiesVisible { get; }
-
-    public void ToggleFullscreen() => IsFullscreen.Value = !IsFullscreen.Value;
 
     #endregion
 
@@ -117,7 +114,7 @@ public class PlayerPageViewModel
         PhotoViewerModel = new PhotoViewerViewModel(_clientService, _settingsService);
         FilterModel = new FilterViewModel(_clientService);
         SortViewModel = new SortViewModel(_clientService);
-        IsPropertiesVisible = ShowPropertyPanel.CombineLatest(IsFullscreen, (show, full) => {
+        IsPropertiesVisible = ShowPropertyPanel.CombineLatest(PlayerModel.IsFullscreen, (show, full) => {
             return show && !full;
         }).ToReadOnlyReactiveProperty();
 
