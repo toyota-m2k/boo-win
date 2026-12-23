@@ -50,6 +50,13 @@ public sealed partial class MainWindow : Window {
         App.GetService<PlayerPageViewModel>().Save();
         App.GetService<ISettingsService>().Save();
 
+        var pageService = App.GetService<IPageService>();
+        if (pageService.CanGoBack.Value) {
+            args.Cancel = true;
+            pageService.GoBack();
+            return;
+        }
+
         if (App.GetService<IAppConfigService>().NeedsConfirmOnExit && !_closeConfirmed) {
             args.Cancel = true;
             ConfirmClose();
