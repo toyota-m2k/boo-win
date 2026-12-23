@@ -1,4 +1,6 @@
-﻿using io.github.toyota32k.BooLib.Utils;
+﻿// #define FOCUS_LOG
+
+using io.github.toyota32k.BooLib.Utils;
 using Microsoft.UI.Xaml;
 using System;
 using System.Linq;
@@ -6,6 +8,12 @@ using System.Text;
 using System.Windows.Input;
 using Windows.System;
 using static BooWin.view.viewmodel.EditorKeyCommand.PlayerCommands;
+
+#if FOCUS_LOG
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
+#endif
 
 namespace BooWin.view.viewmodel;
 
@@ -181,38 +189,42 @@ public class EditorKeyCommand {
         if (enable) {
             Enable();
         }
-        //FocusManager.LosingFocus += (s, e) => {
-        //    Logger.Debug($"LosingFocus: {e.OldFocusedElement} -> {e.NewFocusedElement} State={e.FocusState} Device={e.InputDevice} Direction={e.Direction}");
-        //    if (e.OldFocusedElement is DependencyObject old) {
-        //        DumpParent(old);
-        //    }
-        //};
-        //FocusManager.GotFocus += (s, e) => {
-        //    Logger.Debug($"Focus -> {e.NewFocusedElement}");
-        //    DumpParent(e.NewFocusedElement);
-        //};
-
+#if FOCUS_LOG
+        FocusManager.LosingFocus += (s, e) => {
+            Logger.Debug($"LosingFocus: {e.OldFocusedElement} -> {e.NewFocusedElement} State={e.FocusState} Device={e.InputDevice} Direction={e.Direction}");
+            if (e.OldFocusedElement is DependencyObject old) {
+                DumpParent(old);
+            }
+        };
+        FocusManager.GotFocus += (s, e) => {
+            Logger.Debug($"Focus -> {e.NewFocusedElement}");
+            DumpParent(e.NewFocusedElement);
+        };
+#endif
     }
 
-    //public void DumpParent(DependencyObject? e) {
-    //    var sb = new StringBuilder();
-    //    sb.AppendLine("Parent hierarchy:");
-    //    int depth = 0;
-    //    for (var current = e; current != null; current = VisualTreeHelper.GetParent(current)) {
-    //        var name = (current as FrameworkElement)?.Name;
-    //        sb.Append(new string(' ', depth * 2))
-    //          .Append(current.GetType().FullName);
-    //        if (!string.IsNullOrEmpty(name)) {
-    //            sb.Append($" Name=\"{name}\"");
-    //        }
-    //        if (current is UIElement ui) {
-    //            sb.Append($" Visibility={ui.Visibility} IsTabStop={(current as Control)?.IsTabStop}");
-    //        }
-    //        sb.AppendLine();
-    //        depth++;
-    //    }
-    //    Logger.Debug(sb.ToString());
-    //}
+#if FOCUS_LOG
+
+    public void DumpParent(DependencyObject? e) {
+        var sb = new StringBuilder();
+        sb.AppendLine("Parent hierarchy:");
+        int depth = 0;
+        for (var current = e; current != null; current = VisualTreeHelper.GetParent(current)) {
+            var name = (current as FrameworkElement)?.Name;
+            sb.Append(new string(' ', depth * 2))
+              .Append(current.GetType().FullName);
+            if (!string.IsNullOrEmpty(name)) {
+                sb.Append($" Name=\"{name}\"");
+            }
+            if (current is UIElement ui) {
+                sb.Append($" Visibility={ui.Visibility} IsTabStop={(current as Control)?.IsTabStop}");
+            }
+            sb.AppendLine();
+            depth++;
+        }
+        Logger.Debug(sb.ToString());
+    }
+#endif
 
     public void Enable() {
         if (_owner?.TryGetTarget(out var owner) == true) {

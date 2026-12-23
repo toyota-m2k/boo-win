@@ -5,6 +5,7 @@ using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Navigation;
 using System;
 
@@ -27,6 +28,22 @@ public sealed partial class PlayerPage : Page {
         };
     }
 
+    private void OnFocusCatcherLosingFocus(UIElement sender, LosingFocusEventArgs e) {
+        if (e.NewFocusedElement != null || !FocusCatcher.IsLoaded) return;
+
+        for (var current = e.OldFocusedElement;
+             current != null && current != FocusCatcher;
+             current = VisualTreeHelper.GetParent(current)) {
+            if (current is UIElement { Visibility: Visibility.Collapsed }) {
+                // Redirect before focus is cleared so the pending KeyUp stays on this page.
+                if (!e.TrySetNewFocusedElement(FocusCatcher)) {
+                    new UtLog("PlayerPage").Error("Failed to redirect focus from collapsed content.");
+                }
+                return;
+            }
+        }
+    }
+
     private void OnShowLogClick(object sender, Microsoft.UI.Xaml.RoutedEventArgs e) {
         App.ShowLogWindow();
     }
@@ -41,8 +58,6 @@ public sealed partial class PlayerPage : Page {
     protected override void OnNavigatedTo(NavigationEventArgs e) {
         base.OnNavigatedTo(e);
         _ = ViewModel.Prepare();
-        ViewModel.PlayerModel.KeyCommandManager.Attach(FocusCatcher);
-
         Disposer
             .Add(ViewModel.SelectedItem.Subscribe(item => {
                 if (item != null) {

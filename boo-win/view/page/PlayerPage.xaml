@@ -67,6 +67,8 @@
     <UserControl
         x:Name="FocusCatcher"
         Background="Transparent"
+        IsTabStop="True"
+        LosingFocus="OnFocusCatcherLosingFocus"
         >
 
         <Grid>
