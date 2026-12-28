@@ -95,6 +95,10 @@ public class CategorySupport {
         return list;
     }
 
+    public override string ToString() {
+        return $"CategorySupport: IsSupported={IsSupported}, AllowReadWrite={AllowReadWrite}, UnspecifiedCategoryName={UnspecifiedCategoryName}, Categories=[{string.Join(", ", Categories.Select(c => c.Name))}]";
+    }
+
     private CategorySupport(List<ICategory>? list, bool allowReadWrite, string unspecifiedCategoryName) {
         Categories = list ?? new List<ICategory>();
         AllowReadWrite = allowReadWrite && IsSupported;

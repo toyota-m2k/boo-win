@@ -51,6 +51,10 @@ public class Capability {
         PropCmd = propCmd;
     }
 
+    public override string ToString() {
+        return $"Capabilities: ServerName={ServerName}, Version={Version}, Root={Root}, Category={Category}, Rating={Rating}, Mark={Mark}, Chapter={Chapter}, HasView={HasView}, Types={Types}, CategoryLabel={CategoryLabel}, Authentication={Authentication}";
+    }
+
     public static Capability? FromJson(string? jsonString) {
         if (jsonString == null) return null;
         try {

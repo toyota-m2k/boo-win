@@ -66,6 +66,9 @@ public class BooApi : IDisposable {
             var json = await response.Content.ReadAsStringAsync();
             var cap = Capability.FromJson(json);
             _capability = cap;
+            if (cap != null) {
+                Logger.Info(cap.ToString());
+            }
             return cap;
         }
         catch (Exception ex) {
@@ -97,6 +100,7 @@ public class BooApi : IDisposable {
             }
             var json = await response.Content.ReadAsStringAsync();
             var categorySupport = CategorySupport.FromJson(json, capCategory>1);
+            Logger.Info(categorySupport.ToString());
             return categorySupport;
         }
         catch (Exception ex) {
@@ -119,6 +123,7 @@ public class BooApi : IDisposable {
             }
             var json = await response.Content.ReadAsStringAsync();
             var ratingSupport = RatingSupport.FromJson(json, capRating>1);
+            Logger.Info(ratingSupport.ToString());
             return ratingSupport;
         }
         catch (Exception ex) {
@@ -141,6 +146,7 @@ public class BooApi : IDisposable {
             }
             var json = await response.Content.ReadAsStringAsync();
             var markSupport = MarkSupport.FromJson(json, capMark>1);
+            Logger.Info(markSupport.ToString());
             return markSupport;
         }
         catch (Exception ex) {
@@ -239,11 +245,12 @@ public class BooApi : IDisposable {
         while (true) {
             var password = await _dialogService.ShowInputPassword("Authenticate", "Please enter your password:");
             if (password == null) {
-                Logger.Debug("Cancelled");
+                Logger.Debug("Auth: Cancelled");
                 return false;   // キャンセル
             }
             var token = await AuthWithPasswordAndGetToken(Challenge, password);
             if (token != null) {
+                Logger.Debug("Auth: Succeeded");
                 AuthToken = token;
                 return true;
             }
@@ -292,7 +299,7 @@ public class BooApi : IDisposable {
             string? category = null,
             string? searchText = null
             ) {
-        var url = MakeUrl("list?s=1");
+        var url = MakeUrl("list");
         var dic = new Dictionary<string, string>();
         if (!string.IsNullOrEmpty(AuthToken)) {
             dic["auth"] = AuthToken;
@@ -319,7 +326,9 @@ public class BooApi : IDisposable {
             dic["t"] = searchText;
         }
        
-        url += MakeQueryString(dic);
+        var query = MakeQueryString(dic);
+        url += query;
+        Logger.Info(url);
         using var response = await RequestWithAuth(url);
         var json = await response.Content.ReadAsStringAsync();
         return MediaItemList.FromJson(json);

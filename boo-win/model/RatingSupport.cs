@@ -2,6 +2,7 @@
 using io.github.toyota32k.BooLib.Utils;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -32,6 +33,9 @@ public class RatingSupport {
         return (item.Rating == 0) ? DefaultRating : item.Rating;
     }
 
+    public override string ToString() {
+        return $"RatingSupport: DefaultRating={DefaultRating}, IsSupported={IsSupported}, AllowReadWrite={AllowReadWrite}, Ratings=[{string.Join(", ", Ratings.Select(r => $"{r.Value}:{r.Label}"))}]";
+    }
     private RatingSupport(int defaultRating=3, List<Rating>? ratings=null, bool allowReadWrite=false) {
         DefaultRating = defaultRating;
         Ratings = ratings ?? new List<Rating>();
