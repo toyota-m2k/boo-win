@@ -2,6 +2,7 @@
 using io.github.toyota32k.BooLib.Utils;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -31,6 +32,10 @@ public class MarkSupport {
     private MarkSupport(List<Mark>? marks=null, bool allowReadWrite=false) {
         Marks = marks ?? new List<Mark>();
         AllowReadWrite = allowReadWrite && IsSupported;
+    }
+
+    public override string ToString() {
+        return $"MarkSupport: IsSupported={IsSupported}, AllowReadWrite={AllowReadWrite}, Marks=[{string.Join(", ", Marks.Select(m => $"{m.Value}:{m.Label}"))}]";
     }
 
     public static MarkSupport Empty => new MarkSupport(null);

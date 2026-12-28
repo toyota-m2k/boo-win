@@ -307,7 +307,7 @@ public class PlayerViewModel {
      */
     public void OnPlaybackStateChanged(MediaPlaybackSession sender, object args) {
         var state = sender.PlaybackState;
-        Logger.Debug($"PlaybackState={state}");
+        //Logger.Debug($"PlaybackState={state}");
         switch (state) {
             case MediaPlaybackState.Buffering:
             default:
@@ -338,7 +338,7 @@ public class PlayerViewModel {
         MediaError.Value = true;
         Logger.Error("Load Error");
         if (!string.IsNullOrWhiteSpace(args.ErrorMessage)) {
-            Logger.Debug(args.ErrorMessage);
+            Logger.Error(args.ErrorMessage);
         }
         if (null != args.ExtendedErrorCode) {
             Logger.Error(args.ExtendedErrorCode);
@@ -346,7 +346,7 @@ public class PlayerViewModel {
     }
 
     private void OnMediaEnded() {
-        Logger.Error("On Media Ended");
+        Logger.Info("On Media Ended");
         StopSuperHighSpeedPlay();
         if (ContinuousPlayback.Value) {
             NextItemCommand.Execute();
